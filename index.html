@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-64.png">
+<meta name="apple-mobile-web-app-title" content="Мій дім">
+<meta name="theme-color" content="#04060f">
+<title>Квартира в Дніпрі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: швидко, все на одному екрані, без кліків
+   IDEA: рієлторська папка — кожен варіант уже розгорнутий з досьє
+   PICTURE: самі картки з трьома шкалами: безпека, доїзд, комунікації
+   COLOUR and TYPE: білий, річкова синява #1d5fa8, ключ #f2a900; Unbounded + Manrope
+   LAYOUT: шапка → топ-5 → чек-лист → 2к → 3к → будинки */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1620);--card:light-dark(#f3f6fa,#162231);--ink:light-dark(#14202b,#e8eef5);--mut:light-dark(#566270,#9aa8b8);--river:#1d5fa8;--riv2:light-dark(#dbe8f7,#1b3552);--key:#f2a900;--good:light-dark(#1d7a46,#5cc98a);--mid:light-dark(#a86a00,#f2c14e);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#dfe5ec,#26364a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h2{font:700 clamp(20px,5vw,28px)/1.1 Unbounded,sans-serif;margin:28px 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(135deg,#1d5fa8,#123a6b);color:#fff;padding:20px max(5vw,16px) 16px;position:relative;overflow:hidden}
+.top h1{font:700 clamp(22px,6vw,38px)/1.05 Unbounded,sans-serif;margin:0 0 6px;text-wrap:balance;padding-right:76px}
+.logo{display:block;width:56px;height:56px;border-radius:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.top p{margin:0;opacity:.92;font-size:15px}
+.top svg{position:absolute;right:-20px;bottom:-6px;width:260px;height:90px;opacity:.3}
+.stamp{display:inline-block;margin-top:10px;background:var(--key);color:#14202b;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.jump a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px}
+</style>
+<header class="top">
+  <svg viewBox="0 0 260 90" aria-hidden="true"><path d="M0 70 C60 40 90 85 140 55 S220 20 260 40 L260 90 L0 90Z" fill="#fff"/></svg>
+  <img class="logo" src="icon-180.png" alt="" width="56" height="56">
+  <h1>Дніпро до $70 000: квартири й будинки</h1>
+  <p>2–3 кімнати, поверх 2–4, тільки з ремонтом. Кожен варіант уже розгорнутий: безпека, доїзд до центру, комунікації, що перевірити.</p>
+  <span class="stamp" id="stamp"></span>
+  <button class="bell" id="bell" aria-label="Нові оголошення"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellc"></b></button>
+</header>
+<section class="npanel" id="npanel" aria-label="Нові оголошення"><div class="nbox" id="nbox"></div></section>
+
+
+<style>
+main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.top5{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.t5{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border-top:1px solid var(--line);align-items:center;text-decoration:none;color:var(--ink)}.t5:nth-child(odd){background:var(--card)}.t5 .d3{display:flex;gap:6px;font-size:12px;font-weight:800;justify-content:flex-end;margin-top:2px}.t5 .d3 i{font-style:normal}.c{scroll-margin-top:64px}
+.t5:first-child{border-top:0}
+.t5 .n{font:700 15px Unbounded,sans-serif;color:#fff;background:var(--river);border-radius:10px;text-align:center;padding:6px 0}
+.t5 b{display:block;line-height:1.25}
+.t5 small{color:var(--mut);font-size:13px}
+.t5 .pp{text-align:right;font-weight:800;white-space:nowrap}
+.t5 .pp small{display:block;font-weight:700}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.chk div{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.chk h3{margin:0 0 6px;font-size:16px}
+.chk ul{margin:0;padding-left:18px;font-size:14.5px}
+.chk li{margin:3px 0}
+.note{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+</style>
+<main>
+  <p class="note" style="margin:12px 0 0">Усі варіанти одним списком, кращі зверху. Фото гортай пальцем вбік, список — вниз. <b style="color:var(--good)">Зелене</b> — добре, <b style="color:var(--mid)">жовте</b> — так собі, <b style="color:var(--bad)">червоне</b> — слабко.</p>
+</main>
+
+<style>
+.sec{padding:0 max(5vw,16px);max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.c{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pr{font:700 23px/1.1 Unbounded,sans-serif;white-space:nowrap}
+.sc{font-weight:800;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--river);color:#fff;white-space:nowrap}
+.ad{font-weight:800;font-size:17px;line-height:1.25}
+.mt{color:var(--mut);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:14px;font-weight:700}
+.facts span{white-space:nowrap}
+.mtr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
+.mtr i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mtr i b{display:block;height:100%;border-radius:4px}
+.mtr span:last-child{text-align:right;white-space:nowrap}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;margin:-14px -14px 4px;border-radius:16px 16px 0 0;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:center;background:var(--line)}.gal.two img{flex-basis:88%}.nophoto{margin:-14px -14px 4px;border-radius:16px 16px 0 0;background:var(--riv2);color:var(--mut);font-size:13px;font-weight:700;padding:10px 14px}.lb{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}.lb.on{display:flex}.lb .sc2{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.lb img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}.lb .bar2{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:12px 16px;font-weight:700;font-size:15px}.lb button{min-height:44px;min-width:44px;border:0;border-radius:22px;background:#fff;color:#14202b;font-weight:800;font-size:16px;padding:0 16px}.gal img{cursor:zoom-in}.mapsec{max-width:1240px;margin:12px auto 0;padding:0 max(5vw,16px)}
+.mapw{position:relative;height:min(62vh,520px);border-radius:16px;overflow:auto;border:1px solid var(--line);background:#e8eef3;-webkit-overflow-scrolling:touch}
+.mapi{position:relative;transform-origin:0 0}.mapi img{display:block;width:100%;height:100%}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:2px solid #fff;color:#fff;font:800 13px/26px Manrope,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;text-decoration:none}
+.mk{display:inline-flex;align-items:center;gap:2px}.mk svg{width:15px;height:15px}.mk.f{background:#1d5fa8;border-radius:8px}.mk.h{background:#c2410c;border-radius:15px}.mk.hm{background:#14202b;border-radius:6px;padding:0 8px;z-index:3}
+.mctl{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.mctl button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 15px Manrope,sans-serif;color:var(--ink);padding:0 14px;cursor:pointer}
+.mctl button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:#14202b}
+.osm{font-size:11.5px;color:var(--mut);margin-top:4px}.homechip{font-size:14px;font-weight:800;color:var(--river)}
+.route{font-size:14px;background:var(--riv2);border-radius:10px;padding:8px 10px}.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.md{background:var(--bg);border-radius:8px;padding:6px 4px;text-align:center;font-weight:800;font-size:16px;line-height:1.2}.md i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}.rbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.rbtn a{min-height:44px;border-radius:8px;background:var(--river);color:#fff;font-weight:800;font-size:12.5px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:2px 4px}.rlab{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:8px}.trn{display:block;color:var(--mut);font-size:12px;margin-top:5px}.bell{position:absolute;top:14px;right:max(5vw,16px);z-index:2;min-width:52px;height:52px;border-radius:26px;border:0;background:#fff;color:#14202b;font:800 15px Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bell svg{width:22px;height:22px}.bell b{background:#d7261e;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;font-size:13px;padding:0 6px}.bell b:empty{display:none}.bell.ring{animation:ring 1.2s ease-in-out 3}@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}}
+.npanel{display:none;max-width:1240px;margin:12px auto 0;padding:0 max(5vw,16px)}.npanel.on{display:block}
+.nbox{border:2px solid var(--key);border-radius:16px;background:var(--card);padding:12px}
+.nbox h3{margin:0 0 8px;font-size:17px}.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.nrow small{color:var(--mut);font-size:13px}.nrow span:last-child{font-weight:800;white-space:nowrap;text-align:right}
+.nact{display:flex;gap:6px;margin-top:10px}.nact button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:800 14px Manrope,sans-serif;color:var(--ink);cursor:pointer}
+.c.unseen{border-color:#d7261e;box-shadow:0 0 0 2px #d7261e inset}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:2px 0;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}.spec dt{color:var(--mut);font-weight:600}.spec dd{margin:0;font-weight:700}.ut{font-size:14px}.chips3{display:flex;flex-wrap:wrap;gap:5px}.ch{font-size:13px;font-weight:800;border:2px solid;border-radius:8px;padding:2px 8px;white-space:nowrap}.kind{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;border-radius:7px;padding:2px 8px 2px 5px;margin-right:6px;vertical-align:3px;color:#fff}.kind svg{width:16px;height:16px}.kind.f{background:#1d5fa8}.kind.h{background:#c2410c}.when{font-size:13.5px;color:var(--mut)}.when.fr{color:#d7261e}.when b{font-weight:800}
+.ut b{font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.t{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.t.p{color:var(--good)}.t.m{color:var(--bad)}
+.ck{font-size:14px;margin:0;padding-left:18px}
+.ck li::marker{color:var(--key)}
+.go{min-height:40px;opacity:.85;border-radius:10px;background:var(--river);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:2px}
+.go:focus-visible,.jump a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.foot{font-size:13px;color:var(--mut);margin:26px auto 40px;max-width:1240px;padding:0 max(5vw,16px)}
+.foot a{color:var(--river)}
+</style>
+<section class="mapsec" aria-label="Карта">
+  <div class="mapw" id="mapw"><div class="mapi" id="mapi"><img id="mapimg" src="map.jpg" alt="Карта Дніпра з оголошеннями"></div></div>
+  <div class="mctl"><button id="zin">Більше +</button><button id="zout">Менше −</button><button id="sethome" aria-pressed="false">Поставити мій дім на карті</button><button id="sortd" aria-pressed="false">Ближчі до дому зверху</button></div>
+  <p class="osm" id="homeinfo">Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors</p>
+</section>
+<section class="sec" style="margin-top:12px"><div class="grid" id="all"></div></section>
+<section class="sec">  <h2 id="check">Що перевірити перед купівлею</h2>
+  <div class="chk">
+    <div><h3>Документи</h3><ul>
+      <li>Витяг з Реєстру прав (ДРРП): хто власник, чи немає арешту, іпотеки, заборони</li>
+      <li>Хто зареєстрований у квартирі: виписати всіх до угоди</li>
+      <li>Згода чоловіка/дружини продавця, якщо майно спільне</li>
+      <li>Перепланування узаконене і збігається з техпаспортом</li>
+      <li>Будинок: земля приватизована, межі, кадастровий номер</li>
+    </ul></div>
+    <div><h3>Безпека</h3><ul>
+      <li>Укриття або паркінг-сховище: скільки хвилин пішки</li>
+      <li>Цегла чи моноліт надійніші за панель</li>
+      <li>Правило двох стін: є коридор без вікон</li>
+      <li>Не останній поверх висотки, подалі від ТЕС і заводів</li>
+      <li>Наживо: двір, сусіди, освітлення ввечері</li>
+    </ul></div>
+    <div><h3>Світло, тепло, вода</h3><ul>
+      <li>Автономне газове опалення найкраще при відключеннях</li>
+      <li>Газова колонка або бойлер: гаряча вода без світла</li>
+      <li>Генератор чи сонячні панелі в ОСББ, чи працює ліфт</li>
+      <li>Стояки, мідна проводка, лічильники, тиск води</li>
+      <li>Сирість, грибок, тріщини в кутах і на стелі</li>
+    </ul></div>
+    <div><h3>Гроші</h3><ul>
+      <li>Торг зазвичай 3–7%, особливо взимку</li>
+      <li>Комісія агенції: хто платить, яка сума</li>
+      <li>Нотаріус і збори покупця: уточнити суму наперед</li>
+      <li>Борги за комуналку і внески ОСББ: вимагати довідку</li>
+      <li>єОселя/сертифікати: тільки якщо продавець погоджується</li>
+    </ul></div>
+  </div>
+  <p class="note">Безпека — моя приблизна оцінка за стінами, укриттям, поверхом і близькістю промзон. Це не гарантія: обстріли бувають у будь-якому районі. Доїзд — приблизний час автом до центру (пл. Європейська). Я не юрист: документи перевіряй з нотаріусом.</p>
+</section>
+<div class="lb" id="lb" role="dialog" aria-label="Фото"><div class="bar2"><span id="lbt"></span><button id="lbx">Закрити ✕</button></div><div class="sc2" id="lbs"></div></div>
+<p class="foot">Дані з відкритих оголошень LUN.ua (rieltor.ua, OLX), оновлюються щодня зранку. Кнопка під карткою веде прямо в оголошення. Ціни й наявність змінюються — перед переглядом телефонуй. Свіжі варіанти: <a href="https://lun.ua/sale/dnipro/flats-evroremont">квартири з ремонтом</a> · <a href="https://lun.ua/sale/dnipro/houses">будинки</a></p>
+
+<script>
+{
+/* Дані: data.json і photos/ збираються щодня (гілка dnipro-photos). */
+let UPDATED="",DATA=[];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>"$"+n.toLocaleString("uk-UA").replace(/\s/g," ");
+function safety(x){
+  let s=3;
+  if(/цегла|моноліт/.test(x.w))s+=.5;
+  if(/панель/.test(x.w))s-=.5;
+  if(x.sh)s+=1;
+  if(x.pz)s-=1;
+  const [a,b]=String(x.f).split("/").map(Number);
+  if(x.t==="f"&&b&&a===b&&b>=5)s-=.5;
+  if(x.t==="f"&&a>=9)s-=.5;
+  if(x.t==="h")s+=.5;
+  return Math.max(1,Math.min(5,Math.round(s*2)/2));
+}
+const ride=m=>m<=10?5:m<=15?4:m<=20?3.5:m<=25?3:m<=30?2.5:2;
+const col=v=>v>=4?"var(--good)":v>=3?"var(--mid)":"var(--bad)";
+const chip=(t,v)=>`<span class="ch" style="border-color:${col(v)};color:${col(v)}">${t}</span>`;
+const bar=(lab,v,txt)=>`<div class="mtr"><span>${lab}</span><i><b style="width:${v*20}%;background:${col(v)}"></b></i><span>${txt}</span></div>`;
+const qName=["косметичний ремонт","добрий ремонт","капремонт / євро"];
+const IC={f:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h3a1 1 0 0 1 1 1v12h-5v-4h-4v4zm3-15v2h2V6zm4 0v2h2V6zM8 10v2h2v-2zm4 0v2h2v-2zm4 2v2h2v-2zM8 14v2h2v-2zm4 0v2h2v-2zm4 2v2h2v-2z"/></svg>',h:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>'};
+function ago(s){if(!s)return"";const d=new Date(s.replace(" ","T")+"Z"),m=(Date.now()-d)/6e4;const p=n=>String(n).padStart(2,"0");const loc=`${p(d.getDate())}.${p(d.getMonth()+1)} о ${p(d.getHours())}:${p(d.getMinutes())}`;
+ const a=m<60?Math.max(1,Math.round(m))+" хв тому":m<1440?Math.round(m/60)+" год тому":Math.round(m/1440)===1?"вчора":Math.round(m/1440)+" дн. тому";return{loc,a,fresh:m<2880}}
+const tr=m=>Math.round((m*1.8+10)/5)*5;
+function card(x){
+  const n=x.ph||0;const host=(x.src||"сайті");const g=n?`<div class="gal${n>1?" two":""}">${Array.from({length:n},(_,i)=>`<img src="photos/${x.id}_${i+1}.jpg" alt="Фото ${i+1}: ${esc(x.a)}" loading="lazy">`).join("")}</div>`:`<div class="nophoto">Фото немає</div>`;
+  return `<article class="c${x._new?" unseen":""}" id="c-${x.id.replace(/_/g,"-")}">${g}
+  <div class="h"><span class="pr">${fmt(x.p)}</span><span class="sc">рейтинг ${x.sc}</span></div>
+  <div class="ad"><span class="kind ${x.t}">${IC[x.t]}${x.t==="h"?"Будинок":"Квартира "+x.r+"к"}</span>${x._new?'<span class="t" style="background:#d7261e;color:#fff;border-color:#d7261e">НОВЕ</span> ':""}${esc(x.a)}</div>
+  <div class="mt">${esc(x.d)}</div>
+  ${x.ins?(()=>{const g=ago(x.ins);return`<div class="when${g.fresh?" fr":""}">Опубліковано ${g.loc} · <b>${g.a}</b></div>`})():""}
+  <div class="facts"><span>${x.r} кімн.</span><span>${x.s} м²</span>${x.land?`<span>${x.land} сот.</span>`:""}<span>${x.ppm} $/м²</span><span>${x.t==="h"?"":"поверх "}${esc(x.f||"")}</span>${x.y?`<span>${esc(x.y)} р.</span>`:""}${x.w?`<span>${esc(x.w)}</span>`:""}<span>${qName[x.q]}</span></div>
+  <div class="chips3">${chip("Безпека "+x.sf+"/5",x.sf)}${chip("До центру ~"+x.cm+" хв",x.rd)}${chip("Комунікації: "+["","?","норм","відмінно"][x.uq],[0,2,3.5,5][x.uq])}</div>
+  ${HOME&&x.lat&&x.hm!=null?`<div class="route"><b>Від дому до цієї квартири (${x.hk} км):</b><div class="modes"><span class="md"><i>Авто</i>~${x.hm} хв</span><span class="md"><i>Транспорт</i>≈${tr(x.hm)} хв</span><span class="md"><i>Пішки</i>${x.hw?(x.hw>=90?"~"+(Math.round(x.hw/6)/10).toString().replace(".",",")+" год":"~"+x.hw+" хв"):"—"}</span></div><div class="rlab">Маршрут у Google Maps:</div><div class="rbtn"><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=driving">Авто</a><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=transit">Транспорт</a><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=walking">Пішки</a></div><small class="trn">Транспорт — орієнтовно; точні маршрутки й час покаже кнопка «Транспорт».</small></div>`:""}
+  ${x.sp&&x.sp.length?`<dl class="spec">${x.sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+  <div class="ut"><b>Комунікації:</b> ${esc(x.ut)}</div>
+  <div class="tags">${x.plus.map(t=>`<span class="t p">+ ${esc(t)}</span>`).join("")}${x.minus.map(t=>`<span class="t m">− ${esc(t)}</span>`).join("")}</div>
+  <ul class="ck">${x.chk.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+  ${x.url?`<a class="go" href="${esc(x.url)}">Відкрити оголошення на ${esc(host)} →</a>`:""}
+  </article>`;
+}
+const by=(a,b)=>b.sc-a.sc;
+
+
+$("#all").addEventListener("click",e=>{const im=e.target.closest(".gal img");if(!im)return;const imgs=[...im.parentElement.querySelectorAll("img")];const i=imgs.indexOf(im);
+ $("#lbs").innerHTML=imgs.map(x=>`<img src="${x.getAttribute("src")}" alt="">`).join("");$("#lbt").textContent=im.alt.replace(/^Фото \d+: /,"")+(imgs.length>1?` · ${imgs.length} фото`:"");
+ $("#lb").classList.add("on");document.body.style.overflow="hidden";requestAnimationFrame(()=>$("#lbs").children[i].scrollIntoView({inline:"center"}))});
+$("#lbx").onclick=()=>{$("#lb").classList.remove("on");document.body.style.overflow=""};
+
+
+let MAP=null,HOME=null,HOMESRC="",scale=1,setMode=false,sortHome=false;
+const tileXY=(lon,lat,z)=>{const n=2**z;return[(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n]};
+const fromXY=(x,y,z)=>{const n=2**z;return[x/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI]};
+const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function px(lat,lon){const[x,y]=tileXY(lon,lat,MAP.z);return[(x-MAP.x0)*256,(y-MAP.y0)*256]}
+function applyHome(){
+  if(!HOME)return;
+  DATA.forEach(x=>{if(!x.lat)return;if(HOMESRC==="tap"||x.hm==null||x._est){const k=hav(HOME.lat,HOME.lon,x.lat,x.lon)*1.35;x.hk=Math.round(k*10)/10;x.hm=Math.round(k/27*60+3);x._est=1}});
+}
+function drawMap(){
+  if(!MAP)return;const W=MAP.cols*256,H=MAP.rows*256,m=$("#mapi");
+  m.style.width=W*scale+"px";m.style.height=H*scale+"px";
+  const col2=v=>v>=75?"#1d7a46":v>=60?"#a86a00":"#b3261e";
+  let s=DATA.filter(x=>x.lat).map(x=>{const[a,b]=px(x.lat,x.lon);return`<a class="mk ${x.t}" href="#c-${x.id}" style="left:${a/W*100}%;top:${b/H*100}%" aria-label="${esc(x.a)}">${IC[x.t]}${x.sc}</a>`}).join("");
+  if(HOME){const[a,b]=px(HOME.lat,HOME.lon);s+=`<span class="mk hm" style="left:${a/W*100}%;top:${b/H*100}%">ДІМ</span>`}
+  m.querySelectorAll(".mk").forEach(e=>e.remove());m.insertAdjacentHTML("beforeend",s);
+}
+function zoom(f){const w=$("#mapw"),cx=(w.scrollLeft+w.clientWidth/2)/scale,cy=(w.scrollTop+w.clientHeight/2)/scale;scale=Math.max(w.clientWidth/(MAP.cols*256),Math.min(2.5,scale*f));drawMap();w.scrollLeft=cx*scale-w.clientWidth/2;w.scrollTop=cy*scale-w.clientHeight/2}
+function homeInfo(){$("#homeinfo").textContent=(HOME?(HOMESRC==="tap"?"Дім поставлено на карті (відстань по прямій ×1,35 — приблизно). ":"Дім: "+HOME.q+". Відстань і час — по дорогах. "):"Торкнись «Поставити мій дім», потім місце на карті — або напиши адресу Claude. ")+"Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors"}
+function rerender(){const L=[...DATA].sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);$("#all").innerHTML=L.map(card).join("");drawMap();homeInfo()}
+function initMap(j){
+  MAP=j.map||null;if(!MAP){$("#mapw").style.display="none";return}
+  if(j.home){HOME=j.home;HOMESRC="road"}
+  try{const t=JSON.parse(localStorage.getItem("dnipro-home")||"null");if(t&&!j.home){HOME=t;HOMESRC="tap";applyHome()}}catch(e){}
+  const w=$("#mapw");scale=w.clientWidth/(MAP.cols*256);
+  const[a,b]=px(48.4647,35.0462);rerender();w.scrollLeft=a*scale-w.clientWidth/2;w.scrollTop=b*scale-w.clientHeight/2;
+  $("#zin").onclick=()=>zoom(1.6);$("#zout").onclick=()=>zoom(1/1.6);
+  $("#sethome").onclick=()=>{setMode=!setMode;$("#sethome").setAttribute("aria-pressed",setMode);$("#sethome").textContent=setMode?"Торкнись карти, де твій дім":"Поставити мій дім на карті"};
+  $("#sortd").onclick=()=>{sortHome=!sortHome;$("#sortd").setAttribute("aria-pressed",sortHome);rerender()};
+  $("#mapi").addEventListener("click",e=>{if(!setMode||e.target.closest(".mk"))return;const r=$("#mapi").getBoundingClientRect();const x=(e.clientX-r.left)/scale/256+MAP.x0,y=(e.clientY-r.top)/scale/256+MAP.y0;const[lon,lat]=fromXY(x,y,MAP.z);
+    HOME={lat,lon,q:"точка на карті"};HOMESRC="tap";try{localStorage.setItem("dnipro-home",JSON.stringify(HOME))}catch(_){}
+    setMode=false;$("#sethome").setAttribute("aria-pressed",false);$("#sethome").textContent="Поставити мій дім на карті";applyHome();rerender()});
+}
+
+
+
+function chime(){try{const C=window.AudioContext||window.webkitAudioContext;const a=new C();[[880,0],[1175,.16],[1568,.32]].forEach(([f,t])=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(.25,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.5);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.55)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
+let SEEN=null;
+function loadSeen(){try{SEEN=JSON.parse(localStorage.getItem("dnipro-seen")||"null")}catch(e){SEEN=null}}
+function saveSeen(ids){try{localStorage.setItem("dnipro-seen",JSON.stringify(ids))}catch(e){}}
+function markNew(){loadSeen();const first=!SEEN;DATA.forEach(x=>{x._new=first?!!x.new:!SEEN.includes(x.id)});if(first)saveSeen(DATA.filter(x=>!x.new).map(x=>x.id))}
+function bell(){
+  const N=DATA.filter(x=>x._new).sort((a,b)=>b.sc-a.sc);$("#bellc").textContent=N.length||"";
+  $("#nbox").innerHTML=N.length?`<h3>Нові оголошення: ${N.length}</h3>`+N.map(x=>`<a class="nrow" href="#c-${x.id}"><span><b>${esc(x.a)}</b><br><small>${x.t==="h"?"будинок":"квартира "+x.r+"к"} · ${x.s} м² · ${x.ins?ago(x.ins).a:""} · рейтинг ${x.sc}${x.hm!=null?" · авто від дому ~"+x.hm+" хв":""}</small></span><span>${fmt(x.p)}</span></a>`).join("")+`<div class="nact"><button id="nseen">Переглянула — прибрати позначки</button><button id="nclose">Закрити</button></div>`:`<h3>Нових немає</h3><p class="note" style="margin:0">Список оновлюється щоранку. Нові з'являться тут з червоною позначкою.</p><div class="nact"><button id="nclose">Закрити</button></div>`;
+  const s=$("#nseen");if(s)s.onclick=()=>{saveSeen(DATA.map(x=>x.id));DATA.forEach(x=>x._new=false);$("#npanel").classList.remove("on");rerender();bell()};
+  $("#nclose").onclick=()=>$("#npanel").classList.remove("on");
+}
+
+function boot(j){
+var ppms=DATA.map(x=>x.p/x.s).sort((a,b)=>a-b);
+DATA.forEach(x=>{
+  x.ppm=Math.round(x.p/x.s);x.sf=safety(x);x.rd=ride(x.cm);
+  const rank=ppms.indexOf(x.p/x.s)/(ppms.length-1);
+  x.sc=Math.round(((1-rank)*25+x.q*5+x.sf*5+x.rd*3+x.uq*4)*100/87);
+});
+
+markNew();
+initMap(j);
+bell();
+if(DATA.some(x=>x._new))$("#bell").classList.add("ring");
+let chimed=false;document.addEventListener("pointerdown",()=>{if(!chimed&&DATA.some(x=>x._new)){chimed=true;chime()}},{once:true});
+$("#bell").onclick=()=>{$("#npanel").classList.toggle("on");if($("#npanel").classList.contains("on"))$("#npanel").scrollIntoView({behavior:"smooth"})};
+$("#stamp").textContent="Оновлено "+UPDATED+" · "+DATA.length+" варіантів";
+}
+$("#all").innerHTML='<p class="note">Завантажую оголошення…</p>';
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updated;DATA=j.items.map(x=>({plus:[],minus:[],chk:[],...x}));boot(j)}).catch(()=>{$("#all").innerHTML='<p class="note">Не вдалося завантажити дані. Онови сторінку.</p>'});
+}
+</script>
+</body>
+</html>
