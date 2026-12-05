@@ -105,7 +105,7 @@ main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
 .t.p{color:var(--good)}.t.m{color:var(--bad)}
 .ck{font-size:14px;margin:0;padding-left:18px}
 .ck li::marker{color:var(--key)}
-.go{min-height:40px;opacity:.85;border-radius:10px;background:var(--river);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:2px}
+.fav{margin-left:auto;min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:#d7261e;font-size:22px;line-height:1}.fav[aria-pressed=true]{background:#d7261e;color:#fff;border-color:#d7261e}.phn{font-size:12.5px;color:var(--mut);padding:4px 14px 0}.tx summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}.tx p{white-space:pre-line;margin:4px 0 0;font-size:15px}.go.alt{background:var(--card);color:var(--river);border:1px solid var(--river)}.hist{font-size:13.5px;color:var(--mut)}.hist b{color:var(--good)}.go{min-height:40px;opacity:.85;border-radius:10px;background:var(--river);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:2px}
 .go:focus-visible,.jump a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 .foot{font-size:13px;color:var(--mut);margin:26px auto 40px;max-width:1240px;padding:0 max(5vw,16px)}
 .foot a{color:var(--river)}
@@ -115,7 +115,11 @@ main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
   <div class="mctl"><button id="zin">Більше +</button><button id="zout">Менше −</button><button id="sethome" aria-pressed="false">Поставити мій дім на карті</button><button id="sortd" aria-pressed="false">Ближчі до дому зверху</button></div>
   <p class="osm" id="homeinfo">Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors</p>
 </section>
-<section class="sec" style="margin-top:12px"><div class="grid" id="all"></div></section>
+<section class="sec" style="margin-top:12px">
+<style>.flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.flt button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px}.flt button[aria-pressed=true]{background:var(--river);border-color:var(--river);color:#fff}.cnt{font-size:14px;color:var(--mut);margin:0 0 10px}.more{display:block;width:100%;min-height:48px;margin:14px 0;border-radius:12px;border:1px solid var(--river);background:var(--card);color:var(--river);font:inherit;font-weight:800;font-size:16px}</style>
+<div class="flt" id="flt"><button data-f="all" aria-pressed="true">Усі</button><button data-f="f" aria-pressed="false">Квартири</button><button data-f="h" aria-pressed="false">Будинки</button><button data-f="drop" aria-pressed="false">Подешевшали</button><button data-f="new" aria-pressed="false">Нові</button><button data-f="fav" aria-pressed="false">♥ Улюблене</button></div>
+<p class="cnt" id="cnt"></p>
+<div class="grid" id="all"></div><button class="more" id="more" hidden>Показати ще</button></section>
 <section class="sec">  <h2 id="check">Що перевірити перед купівлею</h2>
   <div class="chk">
     <div><h3>Документи</h3><ul>
@@ -182,9 +186,11 @@ function ago(s){if(!s)return"";const d=new Date(s.replace(" ","T")+"Z"),m=(Date.
  const a=m<60?Math.max(1,Math.round(m))+" хв тому":m<1440?Math.round(m/60)+" год тому":Math.round(m/1440)===1?"вчора":Math.round(m/1440)+" дн. тому";return{loc,a,fresh:m<2880}}
 const tr=m=>Math.round((m*1.8+10)/5)*5;
 function card(x){
-  const n=x.ph||0;const host=(x.src||"сайті");const g=n?`<div class="gal${n>1?" two":""}">${Array.from({length:n},(_,i)=>`<img src="photos/${x.id}_${i+1}.jpg" alt="Фото ${i+1}: ${esc(x.a)}" loading="lazy">`).join("")}</div>`:`<div class="nophoto">Фото немає</div>`;
+  const n=x.ph||0;const host=(x.src||"сайті");const im=x.im||[];const tot=Math.max(n,im.length);
+  const srcAt=i=>i<n?`photos/${x.id}_${i+1}.jpg`:`https://market-images.lunstatic.net/lun-ua/${im[i][1]?"960/720":"720/960"}/images/${encodeURIComponent(im[i][0])}.jpg`;
+  const g=tot?`<div class="gal${tot>1?" two":""}">${Array.from({length:tot},(_,i)=>`<img src="${srcAt(i)}" alt="Фото ${i+1}: ${esc(x.a)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>${tot>1?`<div class="phn">${tot} фото — гортай вбік</div>`:""}`:`<div class="nophoto">Фото немає</div>`;
   return `<article class="c${x._new?" unseen":""}" id="c-${x.id.replace(/_/g,"-")}">${g}
-  <div class="h"><span class="pr">${fmt(x.p)}</span><span class="sc">рейтинг ${x.sc}</span></div>
+  <div class="h"><span class="pr">${fmt(x.p)}</span><span class="sc">рейтинг ${x.sc}</span><button class="fav" data-fav="${x.id}" aria-pressed="${FAV.has(x.id)}" aria-label="Улюблене">${FAV.has(x.id)?"♥":"♡"}</button></div>
   <div class="ad"><span class="kind ${x.t}">${IC[x.t]}${x.t==="h"?"Будинок":"Квартира "+x.r+"к"}</span>${x._new?'<span class="t" style="background:#d7261e;color:#fff;border-color:#d7261e">НОВЕ</span> ':""}${esc(x.a)}</div>
   <div class="mt">${esc(x.d)}</div>
   ${x.ins?(()=>{const g=ago(x.ins);return`<div class="when${g.fresh?" fr":""}">Опубліковано ${g.loc} · <b>${g.a}</b></div>`})():""}
@@ -193,9 +199,13 @@ function card(x){
   ${HOME&&x.lat&&x.hm!=null?`<div class="route"><b>Від дому до цієї квартири (${x.hk} км):</b><div class="modes"><span class="md"><i>Авто</i>~${x.hm} хв</span><span class="md"><i>Транспорт</i>≈${tr(x.hm)} хв</span><span class="md"><i>Пішки</i>${x.hw?(x.hw>=90?"~"+(Math.round(x.hw/6)/10).toString().replace(".",",")+" год":"~"+x.hw+" хв"):"—"}</span></div><div class="rlab">Маршрут у Google Maps:</div><div class="rbtn"><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=driving">Авто</a><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=transit">Транспорт</a><a href="https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lon}&destination=${x.lat},${x.lon}&travelmode=walking">Пішки</a></div><small class="trn">Транспорт — орієнтовно; точні маршрутки й час покаже кнопка «Транспорт».</small></div>`:""}
   ${x.sp&&x.sp.length?`<dl class="spec">${x.sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
   <div class="ut"><b>Комунікації:</b> ${esc(x.ut)}</div>
+  ${x.tx?`<details class="tx"><summary>Опис від продавця</summary><p>${esc(x.tx)}</p></details>`:""}
+  ${x.pc&&x.pc.length>1?`<div class="hist">Ціна: ${x.pc.map(([d,p])=>fmt(p)+" ("+esc(d)+")").join(" → ")}${x.drop>0?` · <b>−${fmt(x.drop)}</b>`:""}</div>`:""}
+  ${HOME&&x.lat&&x.hm!=null?"":`<a class="go alt" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(x.lat?x.lat+","+x.lon:x.a+", Дніпро")}&travelmode=transit">🚌 Маршрут сюди — Google Maps</a>`}
   <div class="tags">${x.plus.map(t=>`<span class="t p">+ ${esc(t)}</span>`).join("")}${x.minus.map(t=>`<span class="t m">− ${esc(t)}</span>`).join("")}</div>
   <ul class="ck">${x.chk.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
   ${x.url?`<a class="go" href="${esc(x.url)}">Відкрити оголошення на ${esc(host)} →</a>`:""}
+  ${(x.alt||[]).map(a=>`<a class="go alt" href="${esc(a[1])}">Також на ${esc(a[0])} — ${fmt(a[2])} →</a>`).join("")}
   </article>`;
 }
 const by=(a,b)=>b.sc-a.sc;
@@ -225,8 +235,28 @@ function drawMap(){
   m.querySelectorAll(".mk").forEach(e=>e.remove());m.insertAdjacentHTML("beforeend",s);
 }
 function zoom(f){const w=$("#mapw"),cx=(w.scrollLeft+w.clientWidth/2)/scale,cy=(w.scrollTop+w.clientHeight/2)/scale;scale=Math.max(w.clientWidth/(MAP.cols*256),Math.min(2.5,scale*f));drawMap();w.scrollLeft=cx*scale-w.clientWidth/2;w.scrollTop=cy*scale-w.clientHeight/2}
-function homeInfo(){$("#homeinfo").textContent=(HOME?(HOMESRC==="tap"?"Дім поставлено на карті (відстань по прямій ×1,35 — приблизно). ":"Дім: "+HOME.q+". Відстань і час — по дорогах. "):"Торкнись «Поставити мій дім», потім місце на карті — або напиши адресу Claude. ")+"Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors"}
-function rerender(){const L=[...DATA].sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);$("#all").innerHTML=L.map(card).join("");drawMap();homeInfo()}
+function homeInfo(){$("#homeinfo").textContent=(HOME?(HOMESRC==="tap"?"Дім поставлено на карті (відстань по прямій ×1,35 — приблизно). ":"Дім: "+HOME.q+". Відстань і час — по дорогах. "):"Торкнись «Поставити мій дім», потім місце на карті — і побачиш відстані від свого дому. ")+"Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors"}
+let FLT="all",SHOW=40,LIST=[],FAV=new Set();
+try{FAV=new Set(JSON.parse(localStorage.getItem("dnipro-fav")||"[]"))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem("dnipro-fav",JSON.stringify([...FAV]))}catch(e){}};
+const pass=x=>FLT==="all"||(FLT==="fav"?FAV.has(x.id):FLT==="drop"?x.drop>=500:FLT==="new"?x._new||x.new:x.t===FLT);
+function rerender(){LIST=[...DATA].filter(pass).sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);$("#all").innerHTML=LIST.slice(0,SHOW).map(card).join("");
+  $("#cnt").textContent=`Показано ${Math.min(SHOW,LIST.length)} з ${LIST.length}`+(FLT==="all"?"":` (усього ${DATA.length})`);
+  const m=$("#more");m.hidden=SHOW>=LIST.length;m.textContent=`Показати ще ${Math.min(40,LIST.length-SHOW)}`;drawMap();homeInfo()}
+$("#more").onclick=()=>{SHOW+=40;rerender();savePos()};
+$("#all").addEventListener("click",e=>{const b=e.target.closest(".fav");if(!b)return;const id=b.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();b.setAttribute("aria-pressed",FAV.has(id));b.textContent=FAV.has(id)?"♥":"♡";if(FLT==="fav")rerender()});
+/* resume where the viewer stopped: filter, how many shown, card at the top of the screen */
+function topCard(){const cs=document.querySelectorAll("#all article.c");for(const c of cs){const r=c.getBoundingClientRect();if(r.bottom>80)return c.id}return""}
+function savePos(){try{localStorage.setItem("dnipro-pos",JSON.stringify({f:FLT,n:SHOW,id:topCard(),y:scrollY,t:Date.now()}))}catch(e){}}
+let posT=0;addEventListener("scroll",()=>{clearTimeout(posT);posT=setTimeout(savePos,400)},{passive:true});
+addEventListener("pagehide",savePos);document.addEventListener("visibilitychange",()=>{if(document.hidden)savePos()});
+function restorePos(){let p=null;try{p=JSON.parse(localStorage.getItem("dnipro-pos")||"null")}catch(e){}if(!p)return;
+  FLT=p.f||"all";SHOW=Math.max(40,p.n||40);document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===FLT));rerender();
+  const el=p.id&&document.getElementById(p.id);if(el)el.scrollIntoView();else if(p.y)scrollTo(0,p.y)}
+$("#flt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;FLT=b.dataset.f;SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x===b));rerender();savePos()});
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#c-"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(document.getElementById(id))return;
+  e.preventDefault();FLT="all";document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="all"));LIST=[...DATA].sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);
+  const i=LIST.findIndex(x=>"c-"+x.id.replace(/_/g,"-")===id);if(i>=SHOW)SHOW=i+1;rerender();const el=document.getElementById(id);if(el){$("#npanel")&&$("#npanel").classList.remove("on");el.scrollIntoView({behavior:"smooth"})}},true);
 function initMap(j){
   MAP=j.map||null;if(!MAP){$("#mapw").style.display="none";return}
   if(j.home){HOME=j.home;HOMESRC="road"}
@@ -270,6 +300,7 @@ if(DATA.some(x=>x._new))$("#bell").classList.add("ring");
 let chimed=false;document.addEventListener("pointerdown",()=>{if(!chimed&&DATA.some(x=>x._new)){chimed=true;chime()}},{once:true});
 $("#bell").onclick=()=>{$("#npanel").classList.toggle("on");if($("#npanel").classList.contains("on"))$("#npanel").scrollIntoView({behavior:"smooth"})};
 $("#stamp").textContent="Оновлено "+UPDATED+" · "+DATA.length+" варіантів";
+setTimeout(restorePos,50);
 }
 $("#all").innerHTML='<p class="note">Завантажую оголошення…</p>';
 fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updated;DATA=j.items.map(x=>({plus:[],minus:[],chk:[],...x}));boot(j)}).catch(()=>{$("#all").innerHTML='<p class="note">Не вдалося завантажити дані. Онови сторінку.</p>'});
