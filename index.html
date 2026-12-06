@@ -119,7 +119,7 @@ main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
 </details>
 <section class="sec" style="margin-top:12px">
 <style>.flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.flt button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px}.flt button[aria-pressed=true]{background:var(--river);border-color:var(--river);color:#fff}.cnt{font-size:14px;color:var(--mut);margin:0 0 10px}.more{display:block;width:100%;min-height:48px;margin:14px 0;border-radius:12px;border:1px solid var(--river);background:var(--card);color:var(--river);font:inherit;font-weight:800;font-size:16px}</style>
-<div class="flt" id="flt"><button data-f="all" aria-pressed="true">Усі</button><button data-f="f" aria-pressed="false">Квартири</button><button data-f="h" aria-pressed="false">Будинки</button><button data-f="drop" aria-pressed="false">Подешевшали</button><button data-f="new" aria-pressed="false">Нові</button><button data-f="fav" aria-pressed="false">♥ Улюблене</button></div>
+<div class="flt" id="flt"><button data-f="f" aria-pressed="true">Квартири</button><button data-f="h" aria-pressed="false">Будинки</button><button data-f="drop" aria-pressed="false">Подешевшали</button><button data-f="new" aria-pressed="false">Нові</button><button data-f="fav" aria-pressed="false">♥ Улюблене</button></div>
 <p class="cnt" id="cnt"></p>
 <div class="grid" id="all"></div><button class="more" id="more" hidden>Показати ще</button></section>
 <section class="sec"><details class="fold"><summary id="check">✅ Що перевірити перед купівлею</summary>
@@ -213,7 +213,8 @@ function card(x){
   ${(x.alt||[]).map(a=>`<a class="go alt" href="${esc(a[1])}">Також на ${esc(a[0])} — ${fmt(a[2])} →</a>`).join("")}
   </div></details></article>`;
 }
-const by=(a,b)=>b.sc-a.sc;
+const band=x=>x.t==="f"&&x.p>=45000&&x.p<=60000?1:0;
+const by=(a,b)=>band(b)-band(a)||b.sc-a.sc;
 
 
 $("#all").addEventListener("click",e=>{const im=e.target.closest(".gal img");if(!im)return;const imgs=[...im.parentElement.querySelectorAll("img")];const i=imgs.indexOf(im);
@@ -241,12 +242,12 @@ function drawMap(){
 }
 function zoom(f){const w=$("#mapw"),cx=(w.scrollLeft+w.clientWidth/2)/scale,cy=(w.scrollTop+w.clientHeight/2)/scale;scale=Math.max(w.clientWidth/(MAP.cols*256),Math.min(2.5,scale*f));drawMap();w.scrollLeft=cx*scale-w.clientWidth/2;w.scrollTop=cy*scale-w.clientHeight/2}
 function homeInfo(){$("#homeinfo").textContent=(HOME?(HOMESRC==="tap"?"Дім поставлено на карті (відстань по прямій ×1,35 — приблизно). ":"Дім: "+HOME.q+". Відстань і час — по дорогах. "):"Торкнись «Поставити мій дім», потім місце на карті — і побачиш відстані від свого дому. ")+"Синя мітка — квартира, помаранчева — будинок, цифра — рейтинг. © OpenStreetMap contributors"}
-let FLT="all",SHOW=40,LIST=[],FAV=new Set();
+let FLT="f",SHOW=40,LIST=[],FAV=new Set();
 try{FAV=new Set(JSON.parse(localStorage.getItem("dnipro-fav")||"[]"))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("dnipro-fav",JSON.stringify([...FAV]))}catch(e){}};
 const pass=x=>FLT==="all"||(FLT==="fav"?FAV.has(x.id):FLT==="drop"?x.drop>=500:FLT==="new"?x._new||x.new:x.t===FLT);
 function rerender(){LIST=[...DATA].filter(pass).sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);$("#all").innerHTML=LIST.slice(0,SHOW).map(card).join("");
-  $("#cnt").textContent=`Показано ${Math.min(SHOW,LIST.length)} з ${LIST.length}`+(FLT==="all"?"":` (усього ${DATA.length})`);
+  $("#cnt").textContent=`Показано ${Math.min(SHOW,LIST.length)} з ${LIST.length}`+` (усього ${DATA.length})`;
   const m=$("#more");m.hidden=SHOW>=LIST.length;m.textContent=`Показати ще ${Math.min(40,LIST.length-SHOW)}`;drawMap();homeInfo()}
 $("#more").onclick=()=>{SHOW+=40;rerender();savePos()};
 $("#all").addEventListener("click",e=>{const b=e.target.closest(".fav");if(!b)return;const id=b.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();b.setAttribute("aria-pressed",FAV.has(id));b.textContent=FAV.has(id)?"♥":"♡";if(FLT==="fav")rerender()});
@@ -256,11 +257,11 @@ function savePos(){try{localStorage.setItem("dnipro-pos",JSON.stringify({f:FLT,n
 let posT=0;addEventListener("scroll",()=>{clearTimeout(posT);posT=setTimeout(savePos,400)},{passive:true});
 addEventListener("pagehide",savePos);document.addEventListener("visibilitychange",()=>{if(document.hidden)savePos()});
 function restorePos(){let p=null;try{p=JSON.parse(localStorage.getItem("dnipro-pos")||"null")}catch(e){}if(!p)return;
-  FLT=p.f||"all";SHOW=Math.max(40,p.n||40);document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===FLT));rerender();
+  FLT=p.f&&p.f!=="all"?p.f:"f";SHOW=Math.max(40,p.n||40);document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===FLT));rerender();
   const el=p.id&&document.getElementById(p.id);if(el)el.scrollIntoView();else if(p.y)scrollTo(0,p.y)}
 $("#flt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;FLT=b.dataset.f;SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x===b));rerender();savePos()});
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#c-"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(document.getElementById(id))return;
-  e.preventDefault();FLT="all";document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="all"));LIST=[...DATA].sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);
+  e.preventDefault();const it=DATA.find(x=>"c-"+x.id.replace(/_/g,"-")===id);FLT=it?it.t:"f";document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===FLT));LIST=[...DATA].filter(pass).sort(sortHome&&HOME?(a,b)=>(a.hm??999)-(b.hm??999):by);
   const i=LIST.findIndex(x=>"c-"+x.id.replace(/_/g,"-")===id);if(i>=SHOW)SHOW=i+1;rerender();const el=document.getElementById(id);if(el){$("#npanel")&&$("#npanel").classList.remove("on");el.scrollIntoView({behavior:"smooth"})}},true);
 function initMap(j){
   MAP=j.map||null;if(!MAP){$("#mapw").style.display="none";return}
