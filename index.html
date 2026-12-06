@@ -174,6 +174,14 @@ main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
   <div id="codew"><label for="code">Сімейний код</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Встав код від Анни"><p>Код потрібен один раз. Без нього ♥ бачиш тільки ти.</p></div>
   <div class="sbtn"><button class="ok" id="sok">Готово</button><button id="sshare" hidden>📤 Надіслати посилання родині</button></div>
 </div></div>
+<style>
+.fabs{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fabs button{width:56px;height:56px;border-radius:28px;border:0;box-shadow:0 3px 12px rgba(0,0,0,.35);font:800 22px/1 Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.fabs button{opacity:.6;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.2);transition:opacity .2s}.fabs button:active{opacity:1}
+#fabfav{background:rgba(215,38,30,.55);color:#fff}#fabfav[aria-pressed=true]{background:rgba(242,169,0,.75);color:#14202b;opacity:.85}#fabfav b{position:absolute;top:-4px;right:-4px;background:#fff;color:#d7261e;border-radius:11px;min-width:22px;height:22px;font-size:12.5px;line-height:22px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.3)}#fabfav b:empty{display:none}
+#fabtop{background:rgba(29,95,168,.55);color:#fff;font-size:24px}#fabtop[hidden]{display:none}
+</style>
+<div class="fabs"><button id="fabtop" aria-label="На початок" hidden>↑</button><button id="fabfav" aria-label="Моє улюблене" aria-pressed="false">♥<b id="fabn"></b></button></div>
 <div class="toast" id="toast"></div>
 <div class="lb" id="lb" role="dialog" aria-label="Фото"><div class="bar2"><span id="lbt"></span><button id="lbx">Закрити ✕</button></div><div class="sc2" id="lbs"></div></div>
 <p class="foot">Дані з відкритих оголошень LUN.ua (rieltor.ua, OLX), оновлюються щодня зранку. Кнопка під карткою веде прямо в оголошення. Ціни й наявність змінюються — перед переглядом телефонуй. Свіжі варіанти: <a href="https://lun.ua/sale/dnipro/flats-evroremont">квартири з ремонтом</a> · <a href="https://lun.ua/sale/dnipro/houses">будинки</a></p>
@@ -303,7 +311,11 @@ function renderFlt(){const f=$("#flt");f.querySelectorAll(".fb").forEach(b=>b.re
   const order=ME?[PNAME[ME],...PEOPLE.filter(p=>p[0]!==ME)]:PEOPLE;
   f.insertAdjacentHTML("beforeend",order.map(p=>`<button class="fb" data-f="fav:${p[0]}" aria-pressed="${FLT==="fav:"+p[0]}"><i style="background:${p[3]}">${p[2]}</i>♥ ${p[0]===ME?"Моє":p[1]} ${LIKES[p[0]].size||""}</button>`).join(""));
   $("#me").innerHTML=ME?`<span>Ти: <b>${PNAME[ME][1]}</b>${FAM?" · ♥ бачить уся родина":" · ♥ бачиш тільки ти"}</span><button id="mech">змінити</button>`:`<button id="mech">Хто я? Обрати, щоб бачити ♥ родини</button>`;
-  $("#mech").onclick=openSheet}
+  $("#mech").onclick=openSheet;$("#fabn").textContent=FAV.size||"";$("#fabfav").setAttribute("aria-pressed",FLT==="fav:"+ME)}
+const setFlt=f=>{FLT=f;SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===FLT));rerender();savePos();$("#flt").scrollIntoView({behavior:"smooth"})};
+$("#fabfav").onclick=()=>{if(!ME){openSheet();return}setFlt(FLT==="fav:"+ME?"f":"fav:"+ME)};
+$("#fabtop").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+addEventListener("scroll",()=>{$("#fabtop").hidden=scrollY<600},{passive:true});
 let PICK="";
 function openSheet(){PICK=ME;$("#pick").innerHTML=PEOPLE.map(p=>`<button data-p="${p[0]}" aria-pressed="${PICK===p[0]}"><i style="background:${p[3]}">${p[2]}</i>${p[1]} ${p[0]==="anna"?"Гнатовська":p[0]==="serhii"?"Гнатовський":"Гнатовська"}</button>`).join("");
   $("#code").value=FAM;$("#codew").hidden=!!FAM&&!!ME;$("#sshare").hidden=!FAM;$("#sheet").classList.add("on")}
