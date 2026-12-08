@@ -244,7 +244,7 @@ function card(x){
   </div></details></article>`;
 }
 const band=x=>x.t==="f"&&x.p>=45000&&x.p<=60000?1:0;
-const by=(a,b)=>band(b)-band(a)||b.sc-a.sc;
+const by=(a,b)=>(b._new?1:0)-(a._new?1:0)||band(b)-band(a)||b.sc-a.sc;
 
 
 let VIEW={d:"",ids:[]};const tday=()=>new Date().toISOString().slice(0,10);
@@ -377,7 +377,7 @@ function chime(){try{const C=window.AudioContext||window.webkitAudioContext;cons
 let SEEN=null;
 function loadSeen(){try{SEEN=JSON.parse(localStorage.getItem("dnipro-seen")||"null")}catch(e){SEEN=null}}
 function saveSeen(ids){try{localStorage.setItem("dnipro-seen",JSON.stringify(ids))}catch(e){}}
-function markNew(){loadSeen();const first=!SEEN;DATA.forEach(x=>{x._new=first?!!x.new:!SEEN.includes(x.id)});if(first)saveSeen(DATA.filter(x=>!x.new).map(x=>x.id))}
+function markNew(){loadSeen();const S=new Set(SEEN||[]);DATA.forEach(x=>{x._new=!!x.new&&!S.has(x.id)});DATA.forEach(x=>{if(!x.new)S.add(x.id)});saveSeen([...S].filter(id=>DATA.some(x=>x.id===id)))}
 function bell(){
   const N=DATA.filter(x=>x._new).sort((a,b)=>b.sc-a.sc);$("#bellc").textContent=N.length||"";
   $("#nbox").innerHTML=N.length?`<h3>Нові оголошення: ${N.length}</h3>`+N.map(x=>`<a class="nrow" href="#c-${x.id}"><span><b>${esc(x.a)}</b><br><small>${x.t==="h"?"будинок":"квартира "+x.r+"к"} · ${x.s} м² · ${x.ins?ago(x.ins).a:""} · рейтинг ${x.sc}${x.hm!=null?" · авто від дому ~"+x.hm+" хв":""}</small></span><span>${fmt(x.p)}</span></a>`).join("")+`<div class="nact"><button id="nseen">Переглянула — прибрати позначки</button><button id="nclose">Закрити</button></div>`:`<h3>Нових немає</h3><p class="note" style="margin:0">Список оновлюється щоранку. Нові з'являться тут з червоною позначкою.</p><div class="nact"><button id="nclose">Закрити</button></div>`;
