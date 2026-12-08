@@ -109,9 +109,11 @@ main{padding:4px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
 .h .pr{font-size:21px}.ad{font-size:15px}.facts{font-size:13.5px}
 .rd{display:flex;flex-direction:column;gap:7px}.rd>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--key);color:#14202b;font-weight:800;font-size:15px}.rd>summary::-webkit-details-marker{display:none}.rd .rc,.rd[open] .ro{display:none}.rd[open] .rc{display:inline}.rd[open]>summary{background:var(--card);color:var(--ink);border:1px solid var(--line)}.rd>div{display:flex;flex-direction:column;gap:7px;margin-top:7px}
 .tel{min-height:44px;border-radius:10px;background:var(--good);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.today{margin:0 0 12px}.newbig{width:100%;min-height:64px;border:0;border-radius:16px;background:#d7261e;color:#fff;font:800 20px/1.1 Unbounded,Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 4px 14px rgba(215,38,30,.35)}.newbig.zero{background:var(--card);color:var(--mut);box-shadow:none;border:1px solid var(--line);font-size:16px;min-height:52px}.newbig b{background:#fff;color:#d7261e;border-radius:12px;padding:4px 10px}.tline{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mut);text-align:center}.tline b{color:var(--ink)}
 .foot{font-size:13px;color:var(--mut);margin:26px auto 40px;max-width:1240px;padding:0 max(5vw,16px)}
 .foot a{color:var(--river)}
 </style>
+<section class="sec" style="margin-top:12px"><div class="today" id="today"><button class="newbig" id="newbig"></button><p class="tline" id="tline"></p></div></section>
 <details class="mapsec fold" id="mapd"><summary>🗺 Карта</summary>
   <div class="mapw" id="mapw"><div class="mapi" id="mapi"><img id="mapimg" src="map.jpg" alt="Карта Дніпра з оголошеннями"></div></div>
   <div class="mctl"><button id="zin">Більше +</button><button id="zout">Менше −</button><button id="sethome" aria-pressed="false">Поставити мій дім на карті</button><button id="sortd" aria-pressed="false">Ближчі до дому зверху</button></div>
@@ -245,7 +247,12 @@ const band=x=>x.t==="f"&&x.p>=45000&&x.p<=60000?1:0;
 const by=(a,b)=>band(b)-band(a)||b.sc-a.sc;
 
 
-$("#all").addEventListener("click",e=>{const im=e.target.closest(".gal img");if(!im)return;const imgs=[...im.parentElement.querySelectorAll("img")];const i=imgs.indexOf(im);
+let VIEW={d:"",ids:[]};const tday=()=>new Date().toISOString().slice(0,10);
+try{VIEW=JSON.parse(localStorage.getItem("dnipro-viewed")||"null")||VIEW}catch(e){}if(VIEW.d!==tday())VIEW={d:tday(),ids:[]};
+function markViewed(el){const a=el&&el.closest("article.c");if(!a)return;const id=a.id;if(VIEW.d!==tday())VIEW={d:tday(),ids:[]};if(!VIEW.ids.includes(id)){VIEW.ids.push(id);try{localStorage.setItem("dnipro-viewed",JSON.stringify(VIEW))}catch(e){}todayLine()}}
+function todayLine(){const n=DATA.filter(x=>x._new).length;const b=$("#newbig");b.className="newbig"+(n?"":" zero");b.innerHTML=n?`🆕 <b>${n}</b> нових`:"Нових сьогодні немає";$("#tline").innerHTML=`Сьогодні робот перевірив <b>${DATA.length}</b> · ти ${typeof ME!=="undefined"&&ME==="serhii"?"переглянув":"переглянула"} <b>${VIEW.d===tday()?VIEW.ids.length:0}</b>`}
+$("#all").addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.rd")&&e.target.open)markViewed(e.target)},true);
+$("#all").addEventListener("click",e=>{const im=e.target.closest(".gal img");if(im)markViewed(im);if(!im)return;const imgs=[...im.parentElement.querySelectorAll("img")];const i=imgs.indexOf(im);
  $("#lbs").innerHTML=imgs.map(x=>`<img src="${x.getAttribute("src")}" alt="">`).join("");$("#lbt").textContent=im.alt.replace(/^Фото \d+: /,"")+(imgs.length>1?` · ${imgs.length} фото`:"");
  $("#lb").classList.add("on");document.body.style.overflow="hidden";requestAnimationFrame(()=>$("#lbs").children[i].scrollIntoView({inline:"center"}))});
 $("#lbx").onclick=()=>{$("#lb").classList.remove("on");document.body.style.overflow=""};
@@ -374,7 +381,7 @@ function markNew(){loadSeen();const first=!SEEN;DATA.forEach(x=>{x._new=first?!!
 function bell(){
   const N=DATA.filter(x=>x._new).sort((a,b)=>b.sc-a.sc);$("#bellc").textContent=N.length||"";
   $("#nbox").innerHTML=N.length?`<h3>Нові оголошення: ${N.length}</h3>`+N.map(x=>`<a class="nrow" href="#c-${x.id}"><span><b>${esc(x.a)}</b><br><small>${x.t==="h"?"будинок":"квартира "+x.r+"к"} · ${x.s} м² · ${x.ins?ago(x.ins).a:""} · рейтинг ${x.sc}${x.hm!=null?" · авто від дому ~"+x.hm+" хв":""}</small></span><span>${fmt(x.p)}</span></a>`).join("")+`<div class="nact"><button id="nseen">Переглянула — прибрати позначки</button><button id="nclose">Закрити</button></div>`:`<h3>Нових немає</h3><p class="note" style="margin:0">Список оновлюється щоранку. Нові з'являться тут з червоною позначкою.</p><div class="nact"><button id="nclose">Закрити</button></div>`;
-  const s=$("#nseen");if(s)s.onclick=()=>{saveSeen(DATA.map(x=>x.id));DATA.forEach(x=>x._new=false);$("#npanel").classList.remove("on");rerender();bell()};
+  const s=$("#nseen");if(s)s.onclick=()=>{saveSeen(DATA.map(x=>x.id));DATA.forEach(x=>x._new=false);$("#npanel").classList.remove("on");rerender();bell();todayLine()};
   $("#nclose").onclick=()=>$("#npanel").classList.remove("on");
 }
 
@@ -392,6 +399,7 @@ bell();
 if(DATA.some(x=>x._new))$("#bell").classList.add("ring");
 let chimed=false;document.addEventListener("pointerdown",()=>{if(!chimed&&DATA.some(x=>x._new)){chimed=true;chime()}},{once:true});
 $("#bell").onclick=()=>{$("#npanel").classList.toggle("on");if($("#npanel").classList.contains("on"))$("#npanel").scrollIntoView({behavior:"smooth"})};
+todayLine();$("#newbig").onclick=()=>{if(!DATA.some(x=>x._new))return;FLT="new";SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="new"));rerender();savePos();$("#flt").scrollIntoView({behavior:"smooth"})};
 $("#stamp").textContent="Оновлено "+UPDATED+" · "+DATA.length+" варіантів";
 setTimeout(restorePos,50);
 renderFlt();pull();if(!ME)setTimeout(openSheet,400);
