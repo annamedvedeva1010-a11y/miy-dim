@@ -399,7 +399,7 @@ bell();
 if(DATA.some(x=>x._new))$("#bell").classList.add("ring");
 let chimed=false;document.addEventListener("pointerdown",()=>{if(!chimed&&DATA.some(x=>x._new)){chimed=true;chime()}},{once:true});
 $("#bell").onclick=()=>{$("#npanel").classList.toggle("on");if($("#npanel").classList.contains("on"))$("#npanel").scrollIntoView({behavior:"smooth"})};
-todayLine();$("#newbig").onclick=()=>{if(!DATA.some(x=>x._new))return;FLT="new";SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="new"));rerender();savePos();$("#flt").scrollIntoView({behavior:"smooth"})};
+todayLine();$("#newbig").onclick=()=>{if(!DATA.some(x=>x._new))return;FLT="new";SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="new"));rerender();savePos();requestAnimationFrame(()=>$("#cnt").scrollIntoView({behavior:"smooth",block:"start"}))};
 $("#stamp").textContent="Оновлено "+UPDATED+" · "+DATA.length+" варіантів";
 setTimeout(restorePos,50);
 renderFlt();pull();if(!ME)setTimeout(openSheet,400);
