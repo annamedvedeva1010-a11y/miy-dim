@@ -26,6 +26,25 @@ h2{font:700 clamp(20px,5vw,28px)/1.1 Unbounded,sans-serif;margin:28px 0 12px}
 </style>
 </head>
 <body>
+<style>
+#tabs0{display:none}
+#hub{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 70% at 50% 10%,#173a86,#0a1f52 45%,#050d26);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(24px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));overflow:hidden}
+#hub[hidden]{display:none}
+#hub>img{width:min(64vw,300px);height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent);mask-image:radial-gradient(closest-side,#000 88%,transparent)}
+#hub .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
+#hub .tiles button{border:0;padding:0;background:none;border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 10px 30px #000a;transition:transform .12s}
+#hub .tiles button:active{transform:scale(.96)}
+#hub .tiles img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transform:scale(1.035)}
+.hubb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:0;background:rgba(0,0,0,.35);color:#fff;font:900 22px Manrope,sans-serif;cursor:pointer;vertical-align:top;margin:0 10px 10px 0}
+.top .logo{display:inline-block;vertical-align:top}
+</style>
+<section id="hub" aria-label="Головна">
+  <img src="tv/hub-logo.jpg" alt="Мій дім">
+  <div class="tiles">
+    <button data-hub="tv" aria-label="Relax TV"><img src="tv/hub-tv.jpg" alt=""></button>
+    <button data-hub="home" aria-label="Мій дім: пошук квартир"><img src="tv/hub-dim.jpg" alt=""></button>
+  </div>
+</section>
 <nav class="tv-tabs" id="tabs0" role="tablist" aria-label="Розділи"><button role="tab" data-tab="home" aria-selected="true">🏠 Квартири</button><button role="tab" data-tab="tv" aria-selected="false">📺 Релакс ТВ</button></nav>
 <style>
 .top{background:linear-gradient(135deg,#1d5fa8,#123a6b);color:#fff;padding:20px max(5vw,16px) 16px;position:relative;overflow:hidden}
@@ -37,7 +56,7 @@ h2{font:700 clamp(20px,5vw,28px)/1.1 Unbounded,sans-serif;margin:28px 0 12px}
 .jump a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px}
 </style>
 <header class="top">
-  <svg viewBox="0 0 260 90" aria-hidden="true"><path d="M0 70 C60 40 90 85 140 55 S220 20 260 40 L260 90 L0 90Z" fill="#fff"/></svg>
+  <button class="hubb" data-hub="hub" aria-label="На головну">←</button>  <svg viewBox="0 0 260 90" aria-hidden="true"><path d="M0 70 C60 40 90 85 140 55 S220 20 260 40 L260 90 L0 90Z" fill="#fff"/></svg>
   <img class="logo" src="icon-180.png" alt="" width="56" height="56">
   <h1>Дніпро до $70 000: квартири й будинки</h1>
   <span class="stamp" id="stamp"></span>
@@ -403,7 +422,7 @@ $("#bell").onclick=()=>{$("#npanel").classList.toggle("on");if($("#npanel").clas
 todayLine();$("#newbig").onclick=()=>{if(!DATA.some(x=>x._new))return;FLT="new";SHOW=40;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="new"));rerender();savePos();requestAnimationFrame(()=>$("#cnt").scrollIntoView({behavior:"smooth",block:"start"}))};
 $("#stamp").textContent="Оновлено "+UPDATED+" · "+DATA.length+" варіантів";
 setTimeout(restorePos,50);
-renderFlt();pull();if(!ME)setTimeout(openSheet,400);
+renderFlt();pull();window.flatsFirst=()=>{if(!ME&&!window._askedMe){window._askedMe=1;setTimeout(openSheet,300)}};
 }
 $("#all").innerHTML='<p class="note">Завантажую оголошення…</p>';
 fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updated;DATA=j.items.map(x=>({plus:[],minus:[],chk:[],...x}));boot(j)}).catch(()=>{$("#all").innerHTML='<p class="note">Не вдалося завантажити дані. Онови сторінку.</p>'});
@@ -561,7 +580,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
+  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
@@ -667,7 +686,8 @@ function pick5(mood,browse){const day=dayKey();if(!F)return[];
   const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10),used=new Set(Object.keys(TOP.d).filter(d=>d>=lim&&d!==day).flatMap(d=>TOP.d[d])),ero=new Set(idsOf("ero")),only=mood?new Set(idsOf(mood)):null;
   const r=rnd(day+mood+BROWSE.size),pool=Object.keys(F.items).filter(k=>{const x=F.items[k];return x.k==="m"&&x.p&&!used.has(k)&&!BROWSE.has(k)&&!st(k)&&(mood==="ero"||!ero.has(k))&&(!only||only.has(k))})
     .map(k=>[k,wsc(F.items[k])+r()*.8+(SVC.size&&okSvc(F.items[k])?5:0)]).sort((a,b)=>b[1]-a[1]).slice(0,60);
-  const out=[],gs=new Set(),ds=new Set();
+  const base=!browse&&!mood&&F.today&&F.day===day?F.today.filter(k=>F.items[k]&&!st(k)):[];
+  const out=[...base],gs=new Set(base.map(k=>(F.items[k].g||[])[0]||"")),ds=new Set(base.map(k=>String(F.items[k].y).slice(0,3)));
   for(const pass of[2,1,0])for(const[k]of pool){if(out.length>=5)break;if(out.includes(k))continue;const x=F.items[k],g=mood?"":(x.g||[])[0]||"",d=String(x.y).slice(0,3);
     if(pass>=1&&g&&gs.has(g))continue;if(pass>=2&&ds.has(d))continue;out.push(k);gs.add(g);ds.add(d)}
   if(!browse&&!mood&&out.length){TOP.d[day]=out;delete TOP.c;saveTop()}
@@ -809,7 +829,11 @@ $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]")
   if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
 $("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#tv-fs").classList.contains("on"))close();else drawer(false)}});
-show(ls("dom-tab")==="tv"?"tv":"home");
+window.relaxShow=show;
+if(location.hash==="#tv"){document.getElementById("hub").hidden=true;show("tv")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(!b)return;const t=b.dataset.hub,h=document.getElementById("hub");
+  if(t==="hub"){drawer(false);tv.hidden=true;h.hidden=false;scrollTo(0,0);if(location.hash)history.replaceState(null,"",location.pathname);return}
+  h.hidden=true;if(t==="tv")show("tv");else{show("flats");scrollTo(0,0);if(window.flatsFirst)window.flatsFirst()}});
 setInterval(()=>{if(!tv.hidden&&!document.hidden)tvPull()},30000);
 }
 </script>
