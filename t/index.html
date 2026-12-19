@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Relax TV · тест телевізора</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0b0b;color:#fff;font:600 26px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:28px 40px 60px}
+h1{font-size:46px;margin:0 0 6px}h1 i{color:#e3122b}
+.sub{color:#bbb;font-size:24px;margin:0 0 22px}
+.row{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 18px}
+button{font:800 30px system-ui,sans-serif;color:#fff;background:#e3122b;border:4px solid #e3122b;border-radius:18px;padding:18px 30px;cursor:pointer}
+button.alt{background:#1f1f1f;border-color:#e3122b}
+button:focus{outline:6px solid #fff;outline-offset:4px}
+#stage{width:100%;aspect-ratio:16/9;max-height:62vh;background:#000;border:3px solid #333;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#888}
+#stage iframe,#stage video{width:100%;height:100%;border:0;background:#000}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 30px;margin:18px 0 0;font-size:24px}
+.list b{display:inline-block;min-width:46px;color:#e3122b}
+#cd{font-size:30px;color:#f5c518;margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Relax <i>TV</i> · тест телевізора</h1>
+<p class="sub">Нічого не натискай перші 10 секунд — перевіряю автозапуск. Потім сфотографуй екран і надішли.</p>
+<p id="cd">⏳ Автозапуск через 10 с…</p>
+<div id="stage">тут буде відео</div>
+<div class="row" style="margin-top:20px">
+  <button id="b1">1 ▶ YouTube</button>
+  <button id="b2" class="alt">2 ⛶ На весь екран</button>
+  <button id="b3" class="alt">3 ▶ Відео-файл</button>
+  <button id="b0" class="alt">■ Стоп</button>
+</div>
+<div class="list" id="info"></div>
+</main>
+<script>
+var YT_ID="aqz-KE-bpKQ",MP4="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+var FB="https://firestore.googleapis.com/v1/projects/miy-dim-b3635/databases/(default)/documents/ping/tv?key=AIzaSyCIXeh7BG6X_d6PmeVqN4ej9eKD8uHVckg";
+var st=document.getElementById("stage"),info=document.getElementById("info"),cd=document.getElementById("cd"),R={};
+function line(k,t){R[k]=t;var h="";for(var x in R)h+="<div><b>"+x+"</b>"+R[x]+"</div>";info.innerHTML=h}
+function yt(auto){st.innerHTML='<iframe src="https://www.youtube.com/embed/'+YT_ID+'?autoplay=1&playsinline=1&rel=0'+(auto?"":"")+'" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>'}
+function vid(){st.innerHTML='<video src="'+MP4+'" controls autoplay playsinline></video>';var v=st.querySelector("video");
+  v.addEventListener("playing",function(){line("3","✅ відео-файл грає")});v.addEventListener("error",function(){line("3","❌ відео-файл не грає")})}
+function fs(){var e=st.querySelector("iframe,video")||st,f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen||e.msRequestFullscreen;
+  if(f){try{var p=f.call(e);if(p&&p.catch)p.catch(function(){line("2","❌ на весь екран не вийшло")})}catch(_){line("2","❌ на весь екран не вийшло")}}else line("2","❌ немає функції «на весь екран»")}
+document.addEventListener("fullscreenchange",function(){if(document.fullscreenElement)line("2","✅ на весь екран працює")});
+document.addEventListener("webkitfullscreenchange",function(){if(document.webkitFullscreenElement)line("2","✅ на весь екран працює")});
+document.getElementById("b1").onclick=function(){auto=false;cd.textContent="";yt(false)};
+document.getElementById("b2").onclick=fs;
+document.getElementById("b3").onclick=function(){auto=false;cd.textContent="";vid()};
+document.getElementById("b0").onclick=function(){st.innerHTML="зупинено"};
+var ua=navigator.userAgent,tz=(ua.match(/Tizen\s?[\d.]+/)||[""])[0],ch=(ua.match(/Chrome\/(\d+)/)||[])[1];
+line("TV",(tz||"не Tizen")+(ch?" · Chrome "+ch:"")+" · "+screen.width+"×"+screen.height);
+try{localStorage.setItem("relax-t","1");line("💾",localStorage.getItem("relax-t")==="1"?"✅ пам'ять браузера є":"❌ пам'яті немає")}catch(e){line("💾","❌ пам'яті немає")}
+fetch(FB,{cache:"no-store"}).then(function(r){line("🔗",(r.status<500)?"✅ зв'язок з базою є":"❌ база не відповідає")}).catch(function(){line("🔗","❌ немає зв'язку з базою")});
+var auto=true,n=10,t=setInterval(function(){if(!auto){clearInterval(t);return}n--;cd.textContent="⏳ Автозапуск через "+n+" с…";
+  if(n<=0){clearInterval(t);cd.textContent="▶ Автозапуск: чи йде відео і чи є звук? (пункт А)";yt(true)}},1000);
+document.getElementById("b1").focus();
+</script>
+</body>
+</html>
