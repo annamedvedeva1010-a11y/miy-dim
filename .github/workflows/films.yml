@@ -17,7 +17,7 @@ concurrency:
 jobs:
   films:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -25,9 +25,12 @@ jobs:
           path: .cache
           key: films-${{ github.run_id }}
           restore-keys: films-
+      - name: yt-dlp (список відео офіційних каналів YouTube)
+        continue-on-error: true
+        run: python3 -m pip install -q --user --break-system-packages -U yt-dlp
       - name: Кіноколекція (films.json)
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 75
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
           OMDB_KEY: ${{ secrets.OMDB_KEY }}

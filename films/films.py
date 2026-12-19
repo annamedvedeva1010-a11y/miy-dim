@@ -18,6 +18,7 @@ import time
 import traceback
 import urllib.parse
 import urllib.request
+import youtube
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +83,7 @@ def days_old(s):
 
 # ---------- полиці ----------
 # Розділ 1 (перевірочний): Фільми → Основні жанри. Далі масштабуємо на теми, документальне, серіали.
-VERSION = 'genres-5'
+VERSION = 'genres-6-yt'
 KIDS = '16,10751'          # мультики й сімейне — низький пріоритет: у дорослі полиці не беремо
 
 
@@ -189,7 +190,7 @@ def providers(wp):
 def details(kind, tid, cache):
     key = ('m' if kind == 'movie' else 't') + str(tid)
     c = cache['d'].get(key)
-    if c and days_old(c.get('d')) < DETAILS_DAYS:
+    if c and days_old(c.get('d')) < DETAILS_DAYS and 'lg' in c['x']:
         return key, dict(c['x'])
     j = tmdb(f'/{kind}/{tid}', append_to_response='external_ids,watch/providers')
     if not j:
@@ -210,6 +211,7 @@ def details(kind, tid, cache):
          'tm': round(float(j.get('vote_average') or 0), 1), 'tv': int(j.get('vote_count') or 0),
          'imdb': imdb or '', 'ov': ov[:700], 'ol': ol if ov else '',
          'g': [g['name'] for g in j.get('genres', [])][:3], 'pp': j.get('poster_path') or '',
+         'lg': j.get('original_language') or '',
          'w': providers(j.get('watch/providers')), **extra}
     cache['d'][key] = {'d': TODAY.isoformat(), 'x': x}
     return key, dict(x)
@@ -322,7 +324,8 @@ def daily_pick(items, shelves_):
         hist = json.load(open(DAILY, encoding='utf8'))
     except Exception:
         hist = {}
-    if TODAY.isoformat() in hist:
+    free = lambda x: bool(x.get('yt') or (x.get('w') or {}).get('f'))
+    if TODAY.isoformat() in hist and all(k in items and free(items[k]) for k in hist[TODAY.isoformat()]):
         return hist[TODAY.isoformat()]
     lim = (TODAY - dt.timedelta(days=7)).isoformat()
     recent = {k for d, ks in hist.items() if d >= lim for k in ks}
@@ -331,11 +334,11 @@ def daily_pick(items, shelves_):
         r, v = x.get('r') or x.get('tm') or 0, x.get('v') or 0
         s_ = v / (v + 20000) * r + 20000 / (v + 20000) * 6.8 if v else r * .92
         w = x.get('w') or {}
-        return s_ + (.35 if x.get('aw') else 0) + (.45 if (w.get('s') or w.get('f')) else -.7)
+        return s_ + (.35 if x.get('aw') else 0) + (.3 if x.get('yt') else 0)
     import random
     rnd = random.Random(TODAY.isoformat())
     pool = sorted(((sc(x) + rnd.random() * .8, k) for k, x in items.items()
-                   if k not in recent and k not in ero and x.get('p')), reverse=True)[:60]
+                   if k not in recent and k not in ero and x.get('p') and free(x)), reverse=True)[:60]
     out, gs, ds = [], set(), set()
     for strict in (2, 1, 0):
         for _, k in pool:
@@ -460,6 +463,34 @@ def main():
             y['v'] = x.get('rv') or x.get('tv') or 0
             items[k] = {**y, **({'aw': items[k]['aw']} if k in items and 'aw' in items[k] else {})}
         out_shelves.append({'id': sh['id'], 't': sh['t'], 'e': sh['e'], 'ids': keys})
+
+    # ---- безкоштовно на YouTube (офіційні канали) ----
+    try:
+        yt = youtube.collect(tmdb, cache, log)
+    except Exception as e:
+        log('YouTube: помилка', e)
+        yt = {}
+    if yt:
+        for k, x in dict(pmap(lambda t: details('movie', t, cache), list(yt))).items():
+            if x:
+                cards[k] = x
+        YTS = [('ua', '🇺🇦 Українською', '🇺🇦'), ('ru', 'Російською', 'RU'), ('en', 'English', '🇬🇧'), ('pl', 'Po polsku', '🇵🇱')]
+        for lang, t, e in YTS:
+            keys = sorted(('m' + str(tid) for tid, y in yt.items() if y['yl'] == lang and (cards.get('m' + str(tid)) or {}).get('pp')),
+                          key=lambda k: score(cards[k]), reverse=True)
+            for k in keys:
+                x = cards[k]
+                y = {kk: v for kk, v in x.items() if kk not in ('pp', 'tv', 'rv', 'imdb') and v not in ('', None, [], {})}
+                y['p'] = IMG + x['pp']
+                y['v'] = x.get('rv') or x.get('tv') or 0
+                items[k] = {**y, **items.get(k, {})}
+            if keys:
+                out_shelves.append({'id': 'yt_' + lang, 't': t, 'e': e, 'ids': keys})
+                log(f'YouTube {t}: {len(keys)}')
+        for k, x in items.items():
+            y = yt.get(int(k[1:])) if k[0] == 'm' else None
+            if y:
+                x['yt'], x['yl'] = y['yt'], y['yl']
 
     cache['d'] = {k: v for k, v in cache['d'].items() if days_old(v.get('d')) < 30}
     cache.setdefault('tt', {})

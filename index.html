@@ -576,6 +576,14 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
 .tv-svc button{min-height:64px;border:0;border-radius:14px;background:var(--tl);font:900 13px/1.15 Manrope,sans-serif!important;padding:4px;overflow-wrap:anywhere}
 .tv-svc button[aria-pressed=true]{background:#0fa36b}
+.tv-svc.ln{grid-template-columns:repeat(4,1fr)}.tv-svc.ln button{font-size:15px!important}
+.tv-svc.one{grid-template-columns:1fr}
+.tv-pair{display:flex;gap:8px;padding:0 14px}.tv-pair input{flex:1;min-width:0;min-height:56px;border-radius:14px;border:0;background:#2b2650;color:#fff;font:900 24px Manrope,sans-serif;letter-spacing:4px;text-align:center}
+.tv-pair button{min-height:56px;border:0;border-radius:14px;background:#e3122b;color:#fff;font:900 15px Manrope,sans-serif;padding:0 16px}
+.tv-play{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
+.tv-play button{min-height:60px;border:0;border-radius:14px;background:#e3122b;color:#fff;font:900 19px Manrope,sans-serif;cursor:pointer}
+.tv-play a{display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 16px;border-radius:14px;background:#2b2650;color:#fff;font:800 15px Manrope,sans-serif;text-decoration:none}
+.tv-play small{grid-column:1/3;color:#b9b3d6;font-size:13px}
 .tv-more.alt{background:var(--tl);margin-top:10px}
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
@@ -595,7 +603,18 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-let F=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
+let F=null,FALL=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
+/* ---- Тільки безкоштовні + мови (на кожному телефоні свої) ---- */
+let LANGS=new Set(["ua","ru","en"]);try{const a=JSON.parse(ls("relax-lang")||"null");if(Array.isArray(a)&&a.length)LANGS=new Set(a)}catch(e){}
+let FREE=ls("relax-free")!=="0";
+const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
+const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
+const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x));
+function applyF(){if(!FALL){F=null;return}const it={};for(const k in FALL.items)if(okX(FALL.items[k]))it[k]=FALL.items[k];
+  F={...FALL,items:it,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k])})),today:(FALL.today||[]).filter(k=>it[k])}}
+const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
+/* ---- 📺 Телевізор: телефон пише команду в Firestore, сторінка «Екран» у браузері телевізора (miy-dim/t) її виконує ---- */
+const SCRP="relaxtvscreen0",scr=()=>ls("relax-scr")||"";
 try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY={d:{},x:{},...m}}catch(e){}
 let TOP={d:{}};try{const t=JSON.parse(ls("relax-top")||"null");if(t&&t.d){TOP={d:{}};for(const d in t.d)TOP.d[d]=t.d[d].slice(0,5)}}catch(e){}
 const saveTop=()=>ls("relax-top",JSON.stringify(TOP));
@@ -667,12 +686,12 @@ async function catChunk(f){if(CATF[f])return CATF[f];try{const r=await fetch("ca
 async function catNew(){if(NEWL)return NEWL;await catIdx();try{const r=await fetch("cat/new.json");NEWL=r.ok?(await r.json()).map(x=>{const y=conv(x,"");if(!F||!F.items[y.k])CATM[y.k]=y;return y.k}):[]}catch(e){NEWL=[]}return NEWL}
 async function catOv(x){if(x.ov||!x._f)return;try{const r=await fetch("cat/ov/"+x._f);if(r.ok){const o=await r.json();(CATF[x._f]||[]).forEach(y=>{if(o[y.k])y.ov=o[y.k]})}}catch(e){}}
 const libFiles=()=>CATI?CATI.chunks.filter(c=>c.dec===LIB.dec).map(c=>c.f):[];
-function libRows(){let rows=libFiles().flatMap(f=>CATF[f]||[]);
+function libRows(){let rows=libFiles().flatMap(f=>CATF[f]||[]).filter(okX);
   if(LIB.g)rows=rows.filter(x=>(x.g||[]).includes(LIB.g));if(LIB.c)rows=rows.filter(x=>(x.c||[]).includes(LIB.c));
   if(LIB.so==="y")rows=[...rows].sort((a,b)=>b.y-a.y||b.v-a.v);else if(LIB.so==="p")rows=[...rows].sort((a,b)=>(b.pop||0)-(a.pop||0));
   return rows}
 async function libMore(){const fs=libFiles(),next=fs.find(f=>!CATF[f]);if(next){await catChunk(next);return true}return false}
-function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,v:x.v,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w,aw:x.aw}}
+function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,v:x.v,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w,aw:x.aw,yt:x.yt,yl:x.yl,lg:x.lg}}
 const st=k=>MY.s[k]?"✓":MY.d[k]?"▶":MY.w[k]?"♥":MY.x[k]?"✕":"";
 /* ---- Топ на вечір: 5 різних жанрів щодня, без повторів ---- */
 const dayKey=()=>{try{return new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})}catch(e){return new Date().toISOString().slice(0,10)}};
@@ -696,7 +715,7 @@ function pick5(mood,browse){const day=dayKey();if(!F)return[];
 function daily(){const day=dayKey();return TOP.d[day]?TOP.d[day].slice(0,5):pick5("",false)}
 function topToday(){if(CUR[MOOD])return CUR[MOOD];if(!MOOD)return daily();return CUR[MOOD]=pick5(MOOD,true)}
 function more(){CUR[MOOD]=pick5(MOOD,true)}
-function waiting(){const day=dayKey();return[...new Set(Object.keys(TOP.d).filter(d=>d!==day).sort().reverse().flatMap(d=>TOP.d[d]))].filter(k=>!st(k)&&item(k))}
+function waiting(){const day=dayKey();return[...new Set(Object.keys(TOP.d).filter(d=>d!==day).sort().reverse().flatMap(d=>TOP.d[d]))].filter(k=>!st(k)&&okX(item(k)))}
 const MOODS=["drama","comedy","melo","thriller","detective","crime","action","adventure","scifi","history","war","true","doc","fantasy"];
 const EMO={drama:"🎭",comedy:"😂",melo:"💔",thriller:"😱",detective:"🔍",crime:"🕶",action:"💥",adventure:"🧭",scifi:"🚀",history:"🏛",war:"🎖",true:"📜",doc:"🌍",fantasy:"🐉"};
 function moods(){return`<div class="tv-md"><button data-md="" aria-pressed="${!MOOD}">✦<i>Мікс</i></button>${MOODS.filter(id=>idsOf(id).length).map(id=>`<button data-md="${id}" aria-pressed="${MOOD===id}">${EMO[id]}<i>${esc(titleOf(id))}</i></button>`).join("")}</div>`}
@@ -729,7 +748,7 @@ function render(){let h="";const[v,arg]=view.split(":");
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
     h+=`<div class="tv-h">Категорії<button class="mo" data-go="films" aria-label="Усі категорії">›</button></div><div class="tv-grid">${CATS.filter(id=>idsOf(id).length).map(cat).join("")}</div>`;
     if(CATI)h+=`<div class="tv-two"><button data-go="lib" style="grid-column:1/3;background:#1d6fe0">📚<b style="background:#0b3d8a">${CATI.total.toLocaleString("uk")}</b></button></div>`;
-    if(NEWL&&NEWL.length)h+=`<div class="tv-h">🌱 Нові відкриття<button class="mo" data-go="newl" aria-label="Усі">›</button></div>`+row(NEWL.filter(k=>!st(k)).slice(0,15),"sm");
+    if(NEWL&&NEWL.length)h+=`<div class="tv-h">🌱 Нові відкриття<button class="mo" data-go="newl" aria-label="Усі">›</button></div>`+row(NEWL.filter(k=>!st(k)&&okX(item(k))).slice(0,15),"sm");
     const cont=Object.keys(MY.d).reverse();
     if(cont.length)h+=`<div class="tv-h">Продовжити перегляд</div><div class="tv-cnt">${cont.map(k=>{const x=item(k);return x?`<button data-k="${esc(k)}"><img src="${esc(x.p)}" alt=""><div><b>${esc(x.u||x.o)}</b><i></i></div></button>`:""}).join("")}</div>`;
     h+=`<div class="tv-two"><button data-go="my">♥<b>${Object.keys(MY.w).length}</b></button><button data-go="seen">✓<b>${Object.keys(MY.s).length}</b></button></div>`;
@@ -740,7 +759,12 @@ function render(){let h="";const[v,arg]=view.split(":");
     const top=topToday(),wt=waiting();
     h=backBtn("🔥 Топ на вечір")+moods()+`<div class="tv-list">${top.map(k=>card(k)).join("")}</div><button class="tv-more" data-more>↻ Ще 5</button>`+(wt.length?`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small></div><div class="tv-list">${wt.map(k=>card(k)).join("")}</div>`:"");
   }else if(v==="svc"){
-    const all=allSvc();h=backBtn("⚙ Мої сервіси")+`<div class="tv-svc">${all.map(n=>`<button data-svc="${esc(n)}" aria-pressed="${SVC.has(n)}">${esc(n)}</button>`).join("")||`<p class="tv-note">Список з'явиться після завантаження фільмів</p>`}</div>`;
+    const all=allSvc(),c=scr();h=backBtn("⚙ Налаштування")
+     +`<div class="tv-h">Мови</div><div class="tv-svc ln">${LNS.map(([l,t])=>`<button data-lang="${l}" aria-pressed="${LANGS.has(l)}">${t}</button>`).join("")}</div>`
+     +`<div class="tv-h">Показувати</div><div class="tv-svc one"><button data-free aria-pressed="${FREE}">🆓 Тільки безкоштовні</button></div>`
+     +`<div class="tv-h">📺 Телевізор</div>`+(c?`<div class="tv-pair"><input value="${esc(c)}" readonly aria-label="Код телевізора"><button data-scr="">Відключити</button></div>`
+       :`<div class="tv-pair"><input id="scr-in" inputmode="numeric" maxlength="6" placeholder="код з ТБ" aria-label="Код телевізора"><button data-scr="1">Підключити</button></div><p class="tv-note">Відкрий на телевізорі закладку Relax TV — там 6 цифр.</p>`)
+     +`<div class="tv-h">Мої сервіси</div><div class="tv-svc">${all.map(n=>`<button data-svc="${esc(n)}" aria-pressed="${SVC.has(n)}">${esc(n)}</button>`).join("")||`<p class="tv-note">Список з'явиться після завантаження фільмів</p>`}</div>`;
   }else if(v==="lib"){
     if(!CATI){h=backBtn("📚 Весь каталог")+`<p class="tv-note">Завантажую…</p>`;catIdx().then(()=>{if(view==="lib")render()})}else{
     const fs=libFiles();if(fs.length&&!CATF[fs[0]]){h=backBtn("📚 Весь каталог")+`<p class="tv-note">Завантажую…</p>`;catChunk(fs[0]).then(()=>{if(view==="lib")render()})}else{
@@ -753,7 +777,7 @@ function render(){let h="";const[v,arg]=view.split(":");
      +`<div class="tv-list">${rows.slice(0,LIB.show).map(x=>card(x.k)).join("")||`<p class="tv-note">Тут поки порожньо</p>`}</div>`
      +(rows.length>LIB.show||more?`<button class="tv-more" data-libmore>↓ Ще</button>`:"");}}
   }else if(v==="newl"){
-    h=backBtn("🌱 Нові відкриття")+`<div class="tv-list">${(NEWL||[]).map(k=>card(k)).join("")}</div>`;
+    h=backBtn("🌱 Нові відкриття")+`<div class="tv-list">${(NEWL||[]).filter(k=>okX(item(k))).map(k=>card(k)).join("")}</div>`;
   }else if(v==="arch"){
     const days=Object.keys(TOP.d).sort().reverse();
     h=backBtn("🗂 Архів добірок")+`<p class="tv-note" style="margin-top:0">📱 Лише на цьому пристрої</p>`+(days.length?days.map(d=>`<div class="tv-arc"><h4>${d.split("-").reverse().join(".")}</h4>${row(TOP.d[d],"sm")}</div>`).join(""):`<p class="tv-note">Поки порожньо</p>`);
@@ -798,7 +822,7 @@ function render(){let h="";const[v,arg]=view.split(":");
     $("#tv-res").innerHTML=t.length<2?"":ks.length?ks.map(card).join(""):`<p class="tv-note">Нічого не знайдено</p>`}}
 }
 function load(){loaded=true;render();
-  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;F=j;render();tvPull();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
+  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;FALL=j;applyF();render();tvPull();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
 }
 function where(w){if(!w||!(w.s||w.f||w.r||w.b))return`<p>Зараз у польських сервісах не знайдено.</p>`;
   const g=(t,a)=>a&&a.length?`<div class="tv-grp"><i>${t}</i>${a.map(n=>`<b>${esc(n)}</b>`).join("")}</div>`:"";
@@ -811,7 +835,8 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   <div class="tv-bd">${x.r?`<span class="st">★ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
   ${x.aw?`<div class="tv-bd" style="margin-top:12px">${Object.values(x.aw).flat().map(w=>`<span class="aw">🏆 ${esc(w[1])} · ${w[0]}</span>`).join("")}</div>`:""}
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
-  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}<div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
+  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">📺 На телевізор</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+" частини":""}</small></div>`:""}
+  <div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
   $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
@@ -820,6 +845,9 @@ function close(){$("#tv-fs").classList.remove("on");cur=""}
 function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s","x"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
   const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s","x"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
 $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]");if(md){MOOD=md.dataset.md;if(md.classList.contains("alt"))delete CUR[""];const y=tv.scrollTop;render();tv.scrollTop=y;return}
+  const lg=e.target.closest("[data-lang]");if(lg){const l=lg.dataset.lang;if(LANGS.has(l)){if(LANGS.size>1)LANGS.delete(l)}else LANGS.add(l);ls("relax-lang",JSON.stringify([...LANGS]));refilter();return}
+  if(e.target.closest("[data-free]")){FREE=!FREE;ls("relax-free",FREE?"1":"0");refilter();return}
+  const sc=e.target.closest("[data-scr]");if(sc){if(sc.dataset.scr){const v=($("#scr-in").value||"").replace(/\D/g,"");if(v.length!==6){$("#scr-in").value="";$("#scr-in").placeholder="6 цифр";return}ls("relax-scr",v)}else localStorage.removeItem("relax-scr");render();return}
   const sv=e.target.closest("[data-svc]");if(sv){const n=sv.dataset.svc;SVC.has(n)?SVC.delete(n):SVC.add(n);saveSvc();MY.t=Date.now();ls("relax-my",JSON.stringify(MY));tvPush();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();sv.setAttribute("aria-pressed",String(SVC.has(n)));return}
   const lb=e.target.closest("[data-lib]");if(lb){const[k,...vv]=lb.dataset.lib.split(":");LIB[k]=vv.join(":");LIB.show=40;render();return}
   if(e.target.closest("[data-libmore]")){const y=tv.scrollTop;LIB.show+=40;const go2=()=>{render();tv.scrollTop=y};if(libRows().length<LIB.show)libMore().then(go2);else go2();return}
@@ -827,7 +855,21 @@ $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]")
   const af=e.target.closest("[data-awf]");if(af){AWF[view.split(":")[1]]=af.dataset.awf;const y=tv.scrollTop;render();tv.scrollTop=y;return}
   const t=e.target.closest("[data-k]"),c=e.target.closest("[data-cat]"),g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
   if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
-$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
+function refilter(){applyF();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();const y=tv.scrollTop;render();tv.scrollTop=y}
+const fstr=v=>({stringValue:String(v)});
+async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!x.yt||!b)return;const c=scr();
+  if(!c){close();go("svc");return}
+  const t=Date.now(),url=`${TFB}/fam/${SCRP}${c}/likes/anna?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
+  try{const r=await fetch(url+"&updateMask.fieldPaths=tv.p",{method:"PATCH",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({fields:{tv:{mapValue:{fields:{p:{mapValue:{fields:{v:{arrayValue:{values:x.yt.map(fstr)}},t:{integerValue:String(t)},n:fstr(x.u||x.o)}}}}}}}})});
+    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось — ще раз";return}
+  b.textContent="Чекаю телевізор…";
+  for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,1500));
+    try{const j=await (await fetch(url,{cache:"no-store"})).json(),f=(((j.fields||{}).tv||{}).mapValue||{}).fields||{},a=(f.a&&f.a.mapValue&&f.a.mapValue.fields)||{};
+      if(+((a.t||{}).integerValue||0)===t){const err=(a.e||{}).stringValue;if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent=err?"⚠ "+err:"▶ Іде на телевізорі"}
+        if(!err){["w","d","s","x"].forEach(l=>delete MY[l][k]);MY.d[k]=snap(x);saveMy()}return}}catch(e){}}
+  if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent="📺 Телевізор не відповідає — відкрий на ТБ закладку Relax TV"}}
+$("#tv-fs").addEventListener("click",e=>{if(e.target.closest("#b-tv")){sendTV(cur);return}if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#tv-fs").classList.contains("on"))close();else drawer(false)}});
 window.relaxShow=show;
 if(location.hash==="#tv"){document.getElementById("hub").hidden=true;show("tv")}
