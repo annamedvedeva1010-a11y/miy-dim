@@ -864,7 +864,7 @@ async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!b||!(x.yt||(x.w&&x
   const t=Date.now(),base=`${TFB}/fam/${SCRP}${c}/likes/`,q=`?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
   try{const r=await fetch(base+"anna"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({fields:{ids:{arrayValue:{values:[fstr(x.yt?"p|"+t+"|"+x.yt.join(",")+"|"+encodeURIComponent(x.u||x.o||""):"u|"+t+"|"+encodeURIComponent(x.w.l)+"|"+encodeURIComponent(x.u||x.o||""))]}},ts:{integerValue:String(t)}}})});
-    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось"+(typeof e==="number"?" ("+e+")":"")+" — ще раз";return}
+    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось ("+(typeof e==="number"?e:(e&&e.message)||"мережа")+") — ще раз";return}
   b.textContent="Чекаю телевізор…";
   for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,1500));
     try{const j=await (await fetch(base+"serhii"+q,{cache:"no-store"})).json(),v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(o=>o.stringValue)[0]||"",pp=v.split("|");
