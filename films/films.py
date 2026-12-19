@@ -509,6 +509,19 @@ def main():
             if y:
                 x['yt'], x['yl'], x['hd'] = y['yt'], y['yl'], y.get('hd', 1)
 
+    # «Новинки вже безкоштовно»: новинка, яку ми колись показували, тепер є безкоштовно (YouTube або TVP/Pluto…)
+    ns = cache.setdefault('newseen', {})
+    for k in next((z['ids'] for z in out_shelves if z['id'] == 'new'), []):
+        ns.setdefault(k, TODAY.isoformat())
+    for k in [k for k, d in ns.items() if days_old(d) > 365]:
+        ns.pop(k)
+    nowfree = [k for k, d in sorted(ns.items(), key=lambda kv: kv[1], reverse=True)
+               if k in items and (items[k].get('yt') or (items[k].get('w') or {}).get('f'))]
+    if nowfree:
+        pos = next((i for i, z in enumerate(out_shelves) if z['id'].startswith('yt_')), len(out_shelves))
+        out_shelves.insert(pos, {'id': 'yt_nowfree', 't': 'Новинки вже безкоштовно', 'e': '🎉', 'ids': nowfree})
+        log(f'Новинки вже безкоштовно: {len(nowfree)}')
+
     cache['d'] = {k: v for k, v in cache['d'].items() if days_old(v.get('d')) < 30}
     cache.setdefault('tt', {})
     tmp = CACHE + '.tmp'

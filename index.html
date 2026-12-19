@@ -631,7 +631,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
+  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
@@ -654,8 +654,8 @@ const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
 const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
 let SD=ls("relax-sd")==="1";
 const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x))&&(SD||!(x.yt&&x.hd===0));
-function applyF(){if(!FALL){F=null;return}const it={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x)||(nw.has(k)&&LANGS.has(lgOf(x))))it[k]=x}
-  F={...FALL,items:it,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k])})),today:(FALL.today||[]).filter(k=>it[k])}}
+function applyF(){if(!FALL){F=null;return}const it={},nwI={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x))it[k]=x;else if(nw.has(k)&&LANGS.has(lgOf(x)))nwI[k]=x}
+  F={...FALL,items:it,nwI,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k]||(s.id==="new"&&nwI[k]))})),today:(FALL.today||[]).filter(k=>it[k])}}
 const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
 /* ---- 📺 Телевізор: телефон пише команду в Firestore, сторінка «Екран» у браузері телевізора (miy-dim/t) її виконує ---- */
 const SCRP="relaxtvscreen0",scr=()=>ls("relax-scr")||"";
@@ -717,12 +717,12 @@ function show(tab){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.closest(".tv-tabs"))show(b.dataset.tab)});
 function drawer(on){$("#tv-dr").classList.toggle("on",on);$("#tv-ov").classList.toggle("on",on)}
 $("#tv-mn").onclick=()=>drawer(true);$("#tv-ov").onclick=()=>drawer(false);
-$("#tv-sr").onclick=()=>go("search");$("#tv-me").onclick=()=>go("my");
+$("#tv-sr").onclick=()=>go("search");$("#tv-nw").onclick=()=>go("cat:new");$("#tv-me").onclick=()=>go("my");
 $("#tv-dr").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);if(b.dataset.go==="flats")show("flats");else{stack=[];go(b.dataset.go)}});
 function go(v,back){if(!back&&v!==view)stack.push(view);view=v;render();tv.scrollTop=0;
   const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top)))}
 function backBtn(t){return`<div class="tv-h"><button class="tv-sq" data-back aria-label="Назад">←</button>${esc(t)}</div>`}
-function item(k){return(F&&F.items[k])||CATM[k]||MY.w[k]||MY.s[k]||MY.d[k]||MY.x[k]||null}
+function item(k){return(F&&(F.items[k]||F.nwI[k]))||CATM[k]||MY.w[k]||MY.s[k]||MY.d[k]||MY.x[k]||null}
 /* ---- 📚 Весь каталог: велика бібліотека шматками (cat/index.json + cat/<десятиліття>-<n>.json) ---- */
 let CATI=null,NEWL=null;const CATM={},CATF={},LIB={dec:"2020",g:"",c:"",so:"s",show:40};
 const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(ch=>127397+ch.charCodeAt(0))):"";
@@ -790,7 +790,7 @@ function render(){let h="";const[v,arg]=view.split(":");
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
     const top=topToday(),wt=waiting(),osc=idsOf("oscar");
     h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
-    for(const sh of [...F.shelves.filter(z=>z.id==="new"&&z.ids.length),...F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length)])h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
+    for(const sh of F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length))h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
