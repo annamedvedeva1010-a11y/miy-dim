@@ -1,0 +1,58 @@
+# Relax TV: щоранку збирає фільми для сайту. Репо публічне — хвилини GitHub Actions безкоштовні.
+# Квартири й фото сюди не належать: їх щоранку о 7:17 приносить окремий запуск зі студійного репо.
+name: films
+on:
+  schedule:
+    - cron: '20 3 * * *'      # ≈ 4:20 за Варшавою, до квартир
+  workflow_dispatch:
+    inputs:
+      new_per_day:
+        description: 'Скільки нових фільмів перевірити'
+        default: '10000'
+permissions:
+  contents: write
+concurrency:
+  group: films
+  cancel-in-progress: false
+jobs:
+  films:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: films-${{ github.run_id }}
+          restore-keys: films-
+      - name: Кіноколекція (films.json)
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+        run: python3 films/films.py || true
+      - name: Весь каталог (cat/)
+        continue-on-error: true
+        timeout-minutes: 70
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          NEW_PER_DAY: ${{ github.event.inputs.new_per_day || '10000' }}
+        run: python3 films/catalog.py || true
+      - name: Зберегти
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Anna"
+          git config user.email "annamedvedeva1010-a11y@users.noreply.github.com"
+          git add -A films.json cat films/state 2>/dev/null || true
+          git diff --cached --quiet && { echo "без змін"; exit 0; }
+          git commit -qm "фільми $(TZ=Europe/Warsaw date +%d.%m)"
+          # репо росте від щоденних даних: коли > 700 МБ — лишаємо тільки поточний стан (старі версії даних не потрібні)
+          SIZE=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .size 2>/dev/null || echo 0)
+          if [ "${SIZE:-0}" -gt 700000 ]; then
+            git checkout -q --orphan fresh && git commit -qm "сайт $(TZ=Europe/Warsaw date +%d.%m) (стиснута історія)"
+            git push -qf origin fresh:main && exit 0
+          fi
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1
