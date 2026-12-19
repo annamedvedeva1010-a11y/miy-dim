@@ -312,6 +312,47 @@ def score(x):
     return v / (v + m) * r + m / (v + m) * c
 
 
+DAILY = os.path.join(ROOT, 'state', 'daily.json')
+
+
+def daily_pick(items, shelves_):
+    """Добірка дня — 5 сильних фільмів різних жанрів, які можна дивитися в Польщі за підпискою/безкоштовно.
+    Показаний фільм повертається не раніше ніж через 7 днів. Однакова для сайту й Telegram."""
+    try:
+        hist = json.load(open(DAILY, encoding='utf8'))
+    except Exception:
+        hist = {}
+    if TODAY.isoformat() in hist:
+        return hist[TODAY.isoformat()]
+    lim = (TODAY - dt.timedelta(days=7)).isoformat()
+    recent = {k for d, ks in hist.items() if d >= lim for k in ks}
+    ero = set(next((sh['ids'] for sh in shelves_ if sh['id'] == 'ero'), []))
+    def sc(x):
+        r, v = x.get('r') or x.get('tm') or 0, x.get('v') or 0
+        s_ = v / (v + 20000) * r + 20000 / (v + 20000) * 6.8 if v else r * .92
+        w = x.get('w') or {}
+        return s_ + (.35 if x.get('aw') else 0) + (.45 if (w.get('s') or w.get('f')) else -.7)
+    import random
+    rnd = random.Random(TODAY.isoformat())
+    pool = sorted(((sc(x) + rnd.random() * .8, k) for k, x in items.items()
+                   if k not in recent and k not in ero and x.get('p')), reverse=True)[:60]
+    out, gs, ds = [], set(), set()
+    for strict in (2, 1, 0):
+        for _, k in pool:
+            if len(out) >= 5:
+                break
+            x = items[k]
+            g, d = (x.get('g') or [''])[0], str(x.get('y', ''))[:3]
+            if k in out or (strict >= 1 and g in gs) or (strict >= 2 and d in ds):
+                continue
+            out.append(k); gs.add(g); ds.add(d)
+    hist[TODAY.isoformat()] = out
+    hist = {d: v for d, v in hist.items() if d >= (TODAY - dt.timedelta(days=60)).isoformat()}
+    os.makedirs(os.path.dirname(DAILY), exist_ok=True)
+    json.dump(hist, open(DAILY, 'w', encoding='utf8'), ensure_ascii=False)
+    return out
+
+
 def pmap(fn, args, n=8):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(n) as ex:
@@ -431,6 +472,7 @@ def main():
         return
     data = {'v': VERSION, 'day': TODAY.isoformat(), 'updated': TODAY.strftime('%d.%m.%Y'), 'region': 'PL',
             'section': 'Фільми', 'shelves': out_shelves, 'items': items}
+    data['today'] = daily_pick(items, out_shelves)
     tmp = OUT + '.tmp'
     json.dump(data, open(tmp, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     json.load(open(tmp, encoding='utf8'))
