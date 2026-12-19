@@ -50,8 +50,11 @@ def parse(title):
     years = re.findall(r'(?<!\d)(19[2-9]\d|20[0-3]\d)(?!\d)', title)
     m = PART.search(title)
     part = int(m.group(1)) if m else 1
+    g = re.findall(r'«([^«»]{2,80})»', title)
     q = re.search(r'[«"“„]([^«»"“”„]{2,80})[»"”“]', title)
-    if q and len(title.split(q.group(0))[0].split()) <= 4:
+    if g and len(title.split('«')[0].split()) >= 3:
+        title = g[-1]                                    # «КЛІКБЕЙТ! «Назва» Жанр» → «Назва» (рік уже взято з усієї назви)
+    elif q and len(title.split(q.group(0))[0].split()) <= 4:
         title = q.group(1) + ' ' + title.split(q.group(0), 1)[1]   # «Жанр "Назва" / 1939» → «Назва / 1939»
     base = re.split(r'[\(\[\|/]| - | – | — |#', title)[0]
     base = re.split(r'(?<=\w{4})\.\s+(?=[А-ЯЁІЇЄA-Z0-9])', base)[0]                   # «Назва. Драма. Лучшие фильмы» → «Назва»
