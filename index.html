@@ -586,7 +586,43 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-play small{grid-column:1/3;color:#b9b3d6;font-size:13px}
 #tvp{position:fixed;inset:0;z-index:9999;background:#000;display:none}#tvp.on{display:block}#tvp #tvp-yt,#tvp iframe{width:100%;height:100%;border:0}
 #tvp-x{position:absolute;top:18px;left:18px;z-index:2;border:0;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font:900 26px Manrope,sans-serif;padding:10px 22px;cursor:pointer}
-@media(min-width:1300px){.tv-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.tv-svc{grid-template-columns:repeat(6,1fr)}}
+/* ---- режим телевізора: чіткі постери, великі шрифти, нічого не розтягується ---- */
+#tv.tvm{font-size:22px}
+#tv.tvm>*{max-width:1760px;margin-left:auto;margin-right:auto}
+#tv.tvm .tv-h{font-size:28px;margin:26px 24px 12px}#tv.tvm .tv-h small{font-size:20px}
+#tv.tvm .tv-row{gap:18px;padding:6px 24px 10px;overflow-x:auto}
+#tv.tvm .tv-pc,#tv.tvm .tv-pc.sm{width:200px;max-width:none}
+#tv.tvm .tv-top .tv-pc{width:250px;max-width:none}
+#tv.tvm .tv-pc b{font-size:19px}#tv.tvm .tv-pc .rt{font-size:17px;padding:5px 8px}
+#tv.tvm .tv-pc:hover img,#tv.tvm .tv-pc:focus img{outline:5px solid #fff;outline-offset:3px}
+#tv.tvm .tv-top{margin:16px 24px 0;padding:18px 0}
+#tv.tvm .tv-md button{min-width:96px;min-height:84px;font-size:30px}#tv.tvm .tv-md i{font-size:15px}
+#tv.tvm .tv-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:12px;padding:0 24px}
+#tv.tvm .tv-cat span{font-size:16px;min-height:40px}
+#tv.tvm .tv-cat:hover,#tv.tvm .tv-cat:focus{outline:5px solid #fff;outline-offset:2px}
+#tv.tvm .tv-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 22px;padding:0 24px}
+#tv.tvm .tv-fc{flex-direction:column;gap:10px;padding:0;background:none;border-radius:14px}
+#tv.tvm .tv-fc img{width:100%;border-radius:14px}
+#tv.tvm .tv-fc:hover img,#tv.tvm .tv-fc:focus img{outline:6px solid #fff;outline-offset:3px}
+#tv.tvm .tv-fc b{font-size:22px;line-height:1.2}#tv.tvm .tv-fc small{font-size:17px;margin:4px 0 6px}
+#tv.tvm .tv-fc p{display:none}#tv.tvm .tv-fc .tv-bd{font-size:16px}
+#tv.tvm .tv-svc{grid-template-columns:repeat(6,1fr);padding:0 24px}#tv.tvm .tv-svc button{font-size:18px!important;min-height:80px}
+#tv.tvm .tv-more{font-size:22px!important;min-height:60px;padding:0 34px}
+.tv-fs.tvm{align-items:center}
+.tv-fs.tvm .tv-fbox{max-width:1200px;border-radius:24px;padding:30px 36px;font-size:22px;max-height:92vh}
+.tv-fs.tvm .tv-fhd{grid-template-columns:260px minmax(0,1fr);gap:30px}.tv-fs.tvm .tv-fhd img{width:260px}
+.tv-fs.tvm .tv-fhd h3{font-size:44px}.tv-fs.tvm .tv-fhd .tv-uk,.tv-fs.tvm .tv-fhd .tv-meta{font-size:22px}
+.tv-fs.tvm .tv-fov{font-size:22px;line-height:1.5}
+.tv-fs.tvm .tv-play button{min-height:84px;font-size:30px}.tv-fs.tvm .tv-play a{min-height:84px;font-size:22px}.tv-fs.tvm .tv-play small{font-size:18px}
+.tv-fs.tvm .tv-fw h4{font-size:24px}.tv-fs.tvm .tv-fw .tv-grp,.tv-fs.tvm .tv-fw .tv-grp b{font-size:19px}
+.tv-fs.tvm .tv-fbt button{min-height:76px;font-size:30px}
+.tv-fs.tvm button:hover,.tv-fs.tvm button:focus{outline:5px solid #fff;outline-offset:2px}
+.tv-fs.tvm .tv-fx{width:64px;height:64px;font-size:28px}
+#tv.tvm .tv-bar{padding:16px 24px;gap:14px}#tv.tvm .tv-bar b{font-size:40px}
+#tv.tvm .tv-sq{width:68px;height:68px;font-size:30px!important;border-radius:16px}
+#tv.tvm .tv-chips button,#tv.tvm .tv-yrs button{font-size:20px!important;min-height:56px;padding:0 20px}
+#tv.tvm .tv-bd span,.tv-fs.tvm .tv-bd span{font-size:19px;padding:6px 12px;border-radius:9px}
+#tv.tvm .tv-note{font-size:22px}
 .tv-more.alt{background:var(--tl);margin-top:10px}
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
@@ -749,6 +785,7 @@ function render(){let h="";const[v,arg]=view.split(":");
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
     const top=topToday(),wt=waiting(),osc=idsOf("oscar");
     h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
+    for(const sh of F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length))h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
@@ -909,6 +946,7 @@ if(TVM){const code=tvCode(),base=`${TFB}/fam/${SCRP}${code}/likes/`,q=`?key=${TF
     }).catch(()=>{}).then(()=>setTimeout(poll,PLAY?12000:3000));
   poll()}
 window.relaxShow=show;
+if(TVM){tv.classList.add("tvm");$("#tv-fs").classList.add("tvm")}
 if(location.hash==="#tv"||TVM){document.getElementById("hub").hidden=true;show("tv")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(!b)return;const t=b.dataset.hub,h=document.getElementById("hub");
   if(t==="hub"){drawer(false);tv.hidden=true;h.hidden=false;scrollTo(0,0);if(location.hash)history.replaceState(null,"",location.pathname);return}
