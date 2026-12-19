@@ -654,7 +654,7 @@ const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
 const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
 let SD=ls("relax-sd")==="1";
 const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x))&&(SD||!(x.yt&&x.hd===0));
-function applyF(){if(!FALL){F=null;return}const it={};for(const k in FALL.items)if(okX(FALL.items[k]))it[k]=FALL.items[k];
+function applyF(){if(!FALL){F=null;return}const it={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x)||(nw.has(k)&&LANGS.has(lgOf(x))))it[k]=x}
   F={...FALL,items:it,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k])})),today:(FALL.today||[]).filter(k=>it[k])}}
 const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
 /* ---- 📺 Телевізор: телефон пише команду в Firestore, сторінка «Екран» у браузері телевізора (miy-dim/t) її виконує ---- */
@@ -790,7 +790,7 @@ function render(){let h="";const[v,arg]=view.split(":");
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
     const top=topToday(),wt=waiting(),osc=idsOf("oscar");
     h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
-    for(const sh of F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length))h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
+    for(const sh of [...F.shelves.filter(z=>z.id==="new"&&z.ids.length),...F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length)])h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;

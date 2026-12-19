@@ -83,7 +83,7 @@ def days_old(s):
 
 # ---------- полиці ----------
 # Розділ 1 (перевірочний): Фільми → Основні жанри. Далі масштабуємо на теми, документальне, серіали.
-VERSION = 'genres-7-yt'
+VERSION = 'genres-8-new'
 KIDS = '16,10751'          # мультики й сімейне — низький пріоритет: у дорослі полиці не беремо
 
 
@@ -148,6 +148,9 @@ def shelves():
         g('fresh', 'Свіжі прем\'єри в PL', '🆕', region='PL', with_release_type='2|3|4', without_genres=KIDS, minv=40,
           sort='popularity.desc', **{'release_date.gte': (TODAY - dt.timedelta(days=150)).isoformat(),
                                      'release_date.lte': TODAY.isoformat()}),
+        g('new', 'Новинки онлайн', '🆕', region='PL', with_release_type='4', watch_region='PL', minv=10,
+          with_watch_monetization_types='flatrate|free|ads|rent|buy', without_genres=KIDS, sort='popularity.desc',
+          **{'release_date.gte': (TODAY - dt.timedelta(days=60)).isoformat(), 'release_date.lte': TODAY.isoformat()}),
         g('gem', 'Неочікуване відкриття', '✨', without_genres=KIDS, minv=400, sort='vote_average.desc',
           **{'vote_count.lte': 4000, 'vote_average.gte': 7.3}),
     ]
@@ -491,6 +494,16 @@ def main():
             if keys:
                 out_shelves.append({'id': 'yt_' + lang, 't': t, 'e': e, 'ids': keys})
                 log(f'YouTube {t}: {len(keys)}')
+        # «Щойно на YouTube»: що з'явилось на каналах за останні 14 днів (перший запуск — все вважаємо старим)
+        seen = cache.setdefault('ytseen', {})
+        first = not seen
+        for k in ytall:
+            seen.setdefault(k, '2000-01-01' if first else TODAY.isoformat())
+        fresh = sorted((k for k in ytall if k in items and days_old(seen[k]) <= 14), key=lambda k: seen[k], reverse=True)
+        if fresh:
+            pos = next((i for i, z in enumerate(out_shelves) if z['id'].startswith('yt_')), len(out_shelves))
+            out_shelves.insert(pos, {'id': 'yt_fresh', 't': 'Щойно на YouTube', 'e': '🆕', 'ids': fresh})
+            log(f'YouTube щойно з\'явились: {len(fresh)}')
         for k, x in items.items():
             y = ytall.get(k)
             if y:
