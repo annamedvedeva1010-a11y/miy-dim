@@ -83,7 +83,7 @@ def days_old(s):
 
 # ---------- полиці ----------
 # Розділ 1 (перевірочний): Фільми → Основні жанри. Далі масштабуємо на теми, документальне, серіали.
-VERSION = 'genres-8-new'
+VERSION = 'genres-9-foreign'
 KIDS = '16,10751'          # мультики й сімейне — низький пріоритет: у дорослі полиці не беремо
 
 
@@ -479,6 +479,21 @@ def main():
         for k, x in dict(pmap(lambda j: details(j[0], j[1], cache), jobs)).items():
             if x:
                 cards[k] = x
+        # «Зарубіжні з перекладом»: мова оригіналу не ru/uk, звук ru/ua, і лише сильні фільми (рейтинг + голоси)
+        def strong(x):
+            return (x.get('rv', 0) >= 5000 and (x.get('r') or 0) >= 6.4) or (x.get('tv', 0) >= 300 and (x.get('tm') or 0) >= 6.3)
+        fk = sorted((k for k, y in ytall.items() if k[0] == 'm' and y['yl'] in ('ru', 'ua') and cards.get(k, {}).get('pp')
+                     and cards[k].get('lg') not in ('ru', 'uk', 'be', '') and strong(cards[k])),
+                    key=lambda k: score(cards[k]), reverse=True)
+        for k in fk:
+            x = cards[k]
+            y = {kk: v for kk, v in x.items() if kk not in ('pp', 'tv', 'rv', 'imdb') and v not in ('', None, [], {})}
+            y['p'] = IMG + x['pp']
+            y['v'] = x.get('rv') or x.get('tv') or 0
+            items[k] = {**y, **items.get(k, {})}
+        if fk:
+            out_shelves.append({'id': 'yt_foreign', 't': 'Зарубіжні з перекладом', 'e': '🎬', 'ids': fk})
+            log(f'YouTube Зарубіжні з перекладом: {len(fk)}')
         YTS = [('ua', '🇺🇦 Українською', '🇺🇦', 'm'), ('ru', 'Російською', 'RU', 'm'), ('en', 'English', '🇬🇧', 'm'),
                ('pl', 'Po polsku', '🇵🇱', 'm'), ('tv', 'Серіали безкоштовно', '📺', 't')]
         for lang, t, e, kind in YTS:

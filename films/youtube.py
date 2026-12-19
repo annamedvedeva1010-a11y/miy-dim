@@ -20,6 +20,21 @@ CHANNELS = [
     ('https://www.youtube.com/user/RVisionGorky/videos', 'ru', 'ru-RU'),
     ('https://www.youtube.com/user/starmedia/videos', 'ru', 'ru-RU'),          # тепер «КИНОХАБ»: фільми + серіали
     ('https://www.youtube.com/user/KinoKollekciya/videos', 'ru', 'ru-RU'),     # назви «Жанр "Назва" / 1939»
+    # 19.12: ліцензована мережа Primefilms (як КИНОХАБ) + офіційний канал турецьких фільмів — російський переклад
+    ('https://www.youtube.com/@Film_New/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@kinofilmtv6010/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@Films_HD/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@KinoRay/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@King-Size/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@Love_FILMS/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@best_film/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@PRIOR_GROUP/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@adventure-films/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@videosalon_24-7/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@film_films/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@fantasy_movies/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@FlamingoCinema/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/@RussianDubbedTurkishMovies/videos', 'ru', 'ru-RU'),
     ('https://www.youtube.com/@FilmRiseMovies/videos', 'en', 'en-US'),
     ('https://www.youtube.com/@Popcornflix/videos', 'en', 'en-US'),
     ('https://www.youtube.com/@superfilmPL/videos', 'pl', 'pl-PL'),            # SUPERFILM (official), повні фільми
@@ -66,8 +81,10 @@ def parse(title):
     return base, (int(years[-1]) if years else None), part
 
 
-def episode(title):
-    """Серіал? → (сезон, серія); 'Все серии' → серія 0 (одне довге відео). Не серіал → None."""
+def episode(title, dur=0):
+    """Серіал? → (сезон, серія); 'Все серии' або відео довше 4 год → серія 0 (одне довге відео). Не серіал → None."""
+    if dur > 4 * 3600 and not SERIES.search(title):
+        return (1, 0)
     if not SERIES.search(title):
         return None
     se = re.search(r'(\d+)\s*(?:-?й\s*)?(?:сезон|sezon|season)', title, re.I)
@@ -196,7 +213,7 @@ def one(url, lang, tl, name, yc, found, tv, stat, tmdb):
             if not isinstance(e, dict):
                 continue
             title, dur, vid = e.get('title') or '', e.get('duration') or 0, e['id']
-            ep = episode(title)
+            ep = episode(title, dur)
             if ep is not None:
                 if dur < 20 * 60:                      # серія — від 20 хв (мультики й уривки не беремо)
                     continue
