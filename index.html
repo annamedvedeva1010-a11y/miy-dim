@@ -653,10 +653,25 @@ let F=null,FALL=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
 /* ---- Тільки безкоштовні + мови (на кожному телефоні свої) ---- */
 let LANGS=new Set(["ua","ru","en"]);try{const a=JSON.parse(ls("relax-lang")||"null");if(Array.isArray(a)&&a.length)LANGS=new Set(a)}catch(e){}
 let FREE=ls("relax-free")!=="0";
+const PROV_URL={"TVP":"https://vod.tvp.pl/szukaj?query=","Plex":"https://watch.plex.tv/search?q="};
+const PROV_SITE={"Rakuten TV":"rakuten.tv","Filmzie":"filmzie.com","Bloodstream":"bloodstream.tv","Artiflix":"artiflix.com","Cultpix":"cultpix.com","Arte":"arte.tv","Crunchyroll":"crunchyroll.com","FOUND TV":"found.tv"};
+/* «Дивитися» веде прямо на сервіс (пошук фільму там), ніколи на TMDB — там сам вмикається трейлер */
+const provOf=x=>{const fs=(x&&x.w&&x.w.f)||[];return["TVP","Plex","Rakuten TV","Filmzie"].find(p=>fs.includes(p))||fs[0]||""};
+function watchUrl(x){const n=provOf(x);if(!n)return"";const t=x.o||x.u||"";if(PROV_URL[n]&&/^[\u0000-\u024F]+$/.test(t))return PROV_URL[n]+encodeURIComponent(t);
+  return"https://www.google.com/search?q="+encodeURIComponent(`${x.u||t} ${x.y||""} ${n} oglądaj online`+(PROV_SITE[n]?` site:${PROV_SITE[n]}`:""))}
 const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
 const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
 let SD=ls("relax-sd")==="1";
 const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x))&&(SD||!(x.yt&&x.hd===0));
+/* Більше вибору: безкоштовні в Польщі фільми з усього каталогу (cat/free.json) розкладаються по категоріях */
+const GSH={18:"drama",35:"comedy",10749:"melo",53:"thriller",80:"crime",28:"action",12:"adventure",27:"horror",878:"scifi",14:"fantasy",36:"history",10752:"war",99:"doc",10402:"music",37:"western",9648:"detective"};
+async function addFree(){if(!FALL||FALL._free)return;FALL._free=1;try{const ix=await catIdx();const r=await fetch("cat/free.json");if(!r.ok)return;const rows=await r.json();
+  const img=TVM?"https://image.tmdb.org/t/p/w500":((ix&&ix.img)||"https://image.tmdb.org/t/p/w342"),sh={};(FALL.shelves||[]).forEach(z=>sh[z.id]=z);let n=0;
+  for(const x of rows){if(FALL.items[x.k])continue;const ids=(x.g||[]).filter(i=>typeof i==="number");x.p=x.p&&!x.p.startsWith("http")?img+x.p:x.p;
+    x.g=ids.map(i=>(ix&&ix.genres[i])||"").filter(Boolean);if(!x.u)x.u=x.o;x.m=1;FALL.items[x.k]=x;n++;
+    for(const i of ids){const id=GSH[i];if(id&&sh[id]&&!sh[id].ids.includes(x.k))sh[id].ids.push(x.k)}
+    if(sh.free&&!sh.free.ids.includes(x.k))sh.free.ids.push(x.k)}
+  if(n){applyF();const y=tv.scrollTop;render();tv.scrollTop=y}}catch(e){}}
 function applyF(){if(!FALL){F=null;return}const it={},nwI={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x))it[k]=x;else if(nw.has(k)&&LANGS.has(lgOf(x)))nwI[k]=x}
   F={...FALL,items:it,nwI,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k]||(s.id==="new"&&nwI[k]))})),today:(FALL.today||[]).filter(k=>it[k])}}
 const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
@@ -873,11 +888,11 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
     $("#tv-res").innerHTML=t.length<2?"":ks.length?ks.map(card).join(""):`<p class="tv-note">Нічого не знайдено</p>`}}
 }
 function load(){loaded=true;render();
-  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;if(TVM)for(const k in j.items){const x=j.items[k];if(x.p)x.p=x.p.replace("/w342/","/w500/")}FALL=j;applyF();render();tvPull();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
+  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;if(TVM)for(const k in j.items){const x=j.items[k];if(x.p)x.p=x.p.replace("/w342/","/w500/")}FALL=j;applyF();render();tvPull();addFree();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
 }
 function where(w){if(!w||!(w.s||w.f||w.r||w.b))return`<p>Зараз у польських сервісах не знайдено.</p>`;
   const g=(t,a)=>a&&a.length?`<div class="tv-grp"><i>${t}</i>${a.map(n=>`<b>${esc(n)}</b>`).join("")}</div>`:"";
-  return g("Підписка",w.s)+g("Безкоштовно",w.f)+g("Оренда",w.r)+g("Купити",w.b)+(w.l?`<a href="${esc(w.l)}" target="_blank" rel="noopener">Усі варіанти →</a>`:"")}
+  return g("Підписка",w.s)+g("Безкоштовно",w.f)+g("Оренда",w.r)+g("Купити",w.b)+""}
 let cur="";
 function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._ovt=1;catOv(x).then(()=>{if(cur===k)open(k)})}cur=k;
   $("#tv-fbox").innerHTML=`<button class="tv-fx" id="tv-fx" aria-label="Закрити">✕</button>
@@ -887,7 +902,7 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   ${x.aw?`<div class="tv-bd" style="margin-top:12px">${Object.values(x.aw).flat().map(w=>`<span class="aw">🏆 ${esc(w[1])} · ${w[0]}</span>`).join("")}</div>`:""}
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
   ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+(x.k==="t"?" серій":" частини"):""}</small></div>`
-   :isFree(x)&&x.w&&x.w.l?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(x.w.f[0])}</button><small>Безкоштовно · відкриється «де дивитися» — пультом натисни ${esc(x.w.f[0])}</small></div>`:""}
+   :isFree(x)&&watchUrl(x)?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(provOf(x))}</button><small>Безкоштовно · відкриється пошук фільму на ${esc(provOf(x))}</small></div>`:""}
   ${x.yt&&!(x.w&&(x.w.s||x.w.f||x.w.r||x.w.b))?"":`<div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>`}
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
@@ -910,12 +925,12 @@ $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]")
   if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
 function refilter(){applyF();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();const y=tv.scrollTop;render();tv.scrollTop=y}
 const fstr=v=>({stringValue:String(v)});
-async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!b||!(x.yt||(x.w&&x.w.l)))return;const c=scr();
+async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!b||!(x.yt||watchUrl(x)))return;const c=scr();
   if(!c){close();go("svc");return}
   /* команда — у тому ж форматі, що й ♥ квартир (ids + ts): телефон пише .../likes/anna, телевізор відповідає в .../likes/serhii */
   const t=Date.now(),base=`${TFB}/fam/${SCRP}${c}/likes/`,q=`?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
   try{const r=await fetch(base+"anna"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({fields:{ids:{arrayValue:{values:[fstr(x.yt?"p|"+t+"|"+x.yt.join(",")+"|"+encodeURIComponent(x.u||x.o||""):"u|"+t+"|"+encodeURIComponent(x.w.l)+"|"+encodeURIComponent(x.u||x.o||""))]}},ts:{integerValue:String(t)}}})});
+      body:JSON.stringify({fields:{ids:{arrayValue:{values:[fstr(x.yt?"p|"+t+"|"+x.yt.join(",")+"|"+encodeURIComponent(x.u||x.o||""):"u|"+t+"|"+encodeURIComponent(watchUrl(x))+"|"+encodeURIComponent(x.u||x.o||""))]}},ts:{integerValue:String(t)}}})});
     if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось ("+(typeof e==="number"?e:(e&&e.message)||"мережа")+") — ще раз";return}
   b.textContent="Чекаю телевізор…";
   for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,1500));
@@ -944,7 +959,7 @@ addEventListener("popstate",()=>{if(PLAY)tvStop()});
 document.addEventListener("keydown",e=>{if(PLAY&&(e.keyCode===10009||e.keyCode===27)){e.preventDefault();history.state&&history.state.tvp?history.back():tvStop()}});
 function playHere(k){const x=item(k);if(!x)return;
   if(x.yt){["w","d","s","x"].forEach(l=>delete MY[l][k]);MY.d[k]=snap(x);saveMy();close();tvPlay({v:x.yt,n:x.u||x.o})}
-  else if(x.w&&x.w.l)location.href=x.w.l}
+  else if(watchUrl(x))location.href=watchUrl(x)}
 if(TVM){const code=tvCode(),base=`${TFB}/fam/${SCRP}${code}/likes/`,q=`?key=${TFBK}`;let last=+(ls("relax-tv-last")||0);
   const ack=(t,err)=>fetch(base+"serhii"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({fields:{ids:{arrayValue:{values:[{stringValue:"a|"+t+"|"+encodeURIComponent(err||"")}]}},ts:{integerValue:String(Date.now())}}})}).catch(()=>{});

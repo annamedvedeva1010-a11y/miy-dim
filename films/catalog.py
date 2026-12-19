@@ -204,6 +204,8 @@ def write_site(items, genres):
             changed += write_if_changed(os.path.join(CAT, f), [{k: v for k, v in x.items() if k not in ('ov', 'd')} for x in part])
             write_if_changed(os.path.join(OVD, f), {x['k']: x['ov'] for x in part if x.get('ov')})
             chunks.append({'f': f, 'dec': dec, 'n': len(part)})
+            for x in part:
+                x['_f'] = f
     for d in (CAT, OVD):
         for f in os.listdir(d):
             if f.endswith('.json') and f[:1].isdigit() and f not in keep:
@@ -217,6 +219,9 @@ def write_site(items, genres):
     new = sorted((x for x in items.values() if int(x['y']) >= yr and 15 <= x.get('v', 0) <= 400 and x.get('tm', 0) >= 7.0),
                  key=lambda x: (x['tm'], x['v']), reverse=True)[:300]
     write_if_changed(os.path.join(CAT, 'new.json'), [{k: v for k, v in x.items() if k != 'd'} for x in new])
+    # Безкоштовні в Польщі з усього каталогу — сайт додає їх у категорії (щоб у кожній був вибір)
+    free = sorted((x for x in items.values() if (x.get('w') or {}).get('f')), key=score, reverse=True)
+    write_if_changed(os.path.join(CAT, 'free.json'), [{k: v for k, v in x.items() if k not in ('ov', 'd')} for x in free])
     write_if_changed(os.path.join(CAT, 'index.json'), {
         'updated': TODAY.strftime('%d.%m.%Y'), 'total': len(items), 'chunks': chunks, 'genres': genres,
         'countries': sorted(countries, key=countries.get, reverse=True)[:30],
