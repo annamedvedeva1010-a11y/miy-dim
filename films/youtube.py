@@ -72,6 +72,9 @@ def episode(title):
     return (int(se.group(1)) if se else 1, 0 if re.search(r'вс[еі]\s*сер|усі\s*сер', title, re.I) else (int(m.group(1)) if m else 0))
 
 
+TV_LANGS = {'ru-RU': {'ru', 'uk'}, 'uk-UA': {'uk', 'ru'}, 'en-US': {'en'}, 'pl-PL': {'pl'}}
+
+
 def match_tv(tmdb, base, lang):
     """Серіал у TMDB за назвою: беремо лише найкращий однозначний збіг."""
     if len(base) < 2:
@@ -80,8 +83,8 @@ def match_tv(tmdb, base, lang):
     for x in ((tmdb('/search/tv', query=base, language=lang) or {}).get('results') or [])[:10]:
         sc = max(SequenceMatcher(None, norm(base), norm(x.get('name'))).ratio(),
                  SequenceMatcher(None, norm(base), norm(x.get('original_name'))).ratio())
-        if sc >= 0.85:
-            good.append((sc, x['id']))
+        if sc >= 0.85 and x.get('original_language') in TV_LANGS.get(lang, {x.get('original_language')}):
+            good.append((sc, x['id']))       # «Суррогатная мать» ≠ бразильський серіал: мова оригіналу має збігатися
     good.sort(reverse=True)
     if not good or (len(good) > 1 and good[1][0] == good[0][0] and good[1][1] != good[0][1]):
         return None
@@ -119,7 +122,7 @@ def match(tmdb, base, year, lang):
             ty = int((x.get('release_date') or '0000')[:4] or 0)
             if year and ty and abs(ty - year) > 1:
                 continue
-            if not ty or ty >= this_year - 1:          # новинок безкоштовно на YouTube не буває (Одіссея, Вантаж…)
+            if not ty or (not year and ty >= this_year - 1):   # без року в назві новинку не беремо (Одіссея, Вантаж…)
                 continue
             sc = max(SequenceMatcher(None, norm(base), norm(x.get('title'))).ratio(),
                      SequenceMatcher(None, norm(base), norm(x.get('original_title'))).ratio())
@@ -147,9 +150,9 @@ def is_hd(vid):
 def collect(tmdb, cache, log):
     """→ ({tmdb_id фільму: {'yt': [...частини], 'yl', 'hd'}}, {tmdb_id серіалу: {'yt': [...серії], 'yl', 'hd'}}).
     Кожен фільм/серіал — одна мова (перший канал списку)."""
-    cache.pop('yt', None)
-    cache.pop('yt2', None)              # старі відповідності (серіали йшли як фільми) — перерахувати
-    yc = cache.setdefault('yt3', {})
+    for old in ('yt', 'yt2', 'yt3', 'yt3v'):
+        cache.pop(old, None)             # старі відповідності — перерахувати (19.12: мова серіалів, рік новинок)
+    yc = cache.setdefault('yt4', {})
     found, tv, stat = {}, {}, []
     for url, lang, tl in CHANNELS:
         name = url.split('/')[-2]
@@ -172,6 +175,8 @@ def collect(tmdb, cache, log):
     out_tv = {}
     for tid, f in tv.items():
         eps = [f['eps'][k] for k in sorted(f['eps'])]
+        if len(eps) < 2 and not any(k[1] == 0 for k in f['eps']):
+            continue                          # одна випадкова серія — не показуємо; «Все серии» одним відео — так
         out_tv[tid] = {'yt': eps[:60], 'yl': f['yl'], 'hd': hd_of(eps[0])}
     log(f'YouTube: фільмів разом {len(out)}, з них HD {sum(1 for o in out.values() if o["hd"])}; '
         f'серіалів {len(out_tv)}, з них HD {sum(1 for o in out_tv.values() if o["hd"])}')
