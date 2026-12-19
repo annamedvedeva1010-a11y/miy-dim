@@ -75,6 +75,8 @@ function poll(){fetch(DOC,{cache:"no-store"}).then(function(r){
     if(!r.ok){$("st").textContent="❌ База не відповідає ("+r.status+")";return null}
     return r.json()}).then(function(j){if(!j)return;$("st").textContent="✅ Зв'язок є · чекаю фільм";
     var v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(function(o){return o.stringValue})[0]||"",pp=v.split("|");
+    if(pp[0]==="u"){var tu=+pp[1]||0;if(tu>last&&tu>Date.now()-5*60*1000){last=tu;ls("relax-tv-last",String(tu));var url="";try{url=decodeURIComponent(pp[2]||"")}catch(e){}
+        if(/^https:\/\//.test(url)){ack(tu);$("msg").textContent="Відкриваю…";setTimeout(function(){location.href=url},800)}}return}
     if(pp[0]!=="p")return;var t=+pp[1]||0,ids=(pp[2]||"").split(",").filter(Boolean),n="";try{n=decodeURIComponent(pp[3]||"")}catch(e){}
     if(t>last&&ids.length&&t>Date.now()-5*60*1000){last=t;ls("relax-tv-last",String(t));play({t:t,v:ids,n:n})}
   }).catch(function(){$("st").textContent="❌ Немає інтернету"})
