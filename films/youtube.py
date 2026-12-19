@@ -6,6 +6,7 @@
 Канал, який не відкрився (заблокований у PL, змінив адресу) — просто пропускається, лог про це каже.
 """
 import json
+import urllib.request
 import re
 import subprocess
 import sys
@@ -101,6 +102,18 @@ def match(tmdb, base, year, lang):
     return None
 
 
+def is_hd(vid):
+    """Є обкладинка maxresdefault → відео щонайменше 720p (HD). Немає → старий розмитий запис."""
+    try:
+        req = urllib.request.Request(f'https://i.ytimg.com/vi/{vid}/maxresdefault.jpg', method='HEAD')
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return 1 if r.status == 200 else 0
+    except urllib.error.HTTPError as e:
+        return 0 if e.code == 404 else None
+    except Exception:
+        return None
+
+
 def collect(tmdb, cache, log):
     """→ {tmdb_id: {'yt': [videoId, ...за частинами], 'yl': 'ru'}}, кожен фільм — одна мова (перший канал списку)."""
     cache.pop('yt', None)               # старі відповідності (до перевірки року) — перерахувати
@@ -115,10 +128,14 @@ def collect(tmdb, cache, log):
     for s in stat:
         log('YouTube', s)
     out = {}
+    hd = cache.setdefault('ythd', {})
     for tid, f in found.items():
         parts = [f['parts'][k] for k in sorted(f['parts'])]
-        out[tid] = {'yt': parts[:6], 'yl': f['yl']}
-    log(f'YouTube: фільмів разом {len(out)}')
+        v = parts[0]
+        if hd.get(v) is None:
+            hd[v] = is_hd(v)
+        out[tid] = {'yt': parts[:6], 'yl': f['yl'], 'hd': hd[v] if hd[v] is not None else 1}
+    log(f'YouTube: фільмів разом {len(out)}, з них HD {sum(1 for o in out.values() if o["hd"])}')
     return out
 
 

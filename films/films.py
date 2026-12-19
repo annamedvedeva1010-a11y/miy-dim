@@ -490,7 +490,7 @@ def main():
         for k, x in items.items():
             y = yt.get(int(k[1:])) if k[0] == 'm' else None
             if y:
-                x['yt'], x['yl'] = y['yt'], y['yl']
+                x['yt'], x['yl'], x['hd'] = y['yt'], y['yl'], y.get('hd', 1)
 
     cache['d'] = {k: v for k, v in cache['d'].items() if days_old(v.get('d')) < 30}
     cache.setdefault('tt', {})
