@@ -412,122 +412,175 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 <!-- ===== Релакс ТВ (окремий шар поверх квартир; квартири не змінюються) ===== -->
 <style>
 .tv-tabs{display:flex;gap:6px;padding:8px max(5vw,16px);background:#123a6b}
-.tv-tabs button{flex:1;min-height:40px;border-radius:99px;border:0;background:rgba(255,255,255,.12);color:#fff;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.tv-tabs button{flex:1;min-height:40px;border-radius:99px;border:0;background:#2a5590;color:#fff;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
 .tv-tabs button[aria-selected=true]{background:var(--key);color:#14202b}
-.tv-tabs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#tv{position:fixed;inset:0;z-index:66;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#tv,.tv-dr,.tv-fs{--tb:#0b0a14;--tp:#1a1730;--tl:#2b2650;--tv:#7c5cff;--tm:#b9b3d6}
+#tv{position:fixed;inset:0;z-index:66;background:var(--tb);color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font:16px/1.45 Manrope,system-ui,sans-serif}
 #tv[hidden]{display:none}
-#tv .tv-tabs{position:sticky;top:0;z-index:2}
-.tv-top{background:linear-gradient(135deg,#1d5fa8,#123a6b);color:#fff;padding:16px max(5vw,16px) 14px}
-.tv-top h1{font:700 clamp(22px,6vw,34px)/1.05 Unbounded,sans-serif;margin:0 0 4px}
-.tv-top p{margin:0;opacity:.92;font-size:14.5px}
-.tv-top .stamp{margin-top:8px}.tv-top .stamp[hidden]{display:none}
-.tv-shelf{margin:18px 0 4px}
-.tv-shelf h2{font:700 18px/1.2 Unbounded,sans-serif;margin:0 0 8px;padding:0 max(5vw,16px);display:flex;align-items:baseline;gap:8px}
-.tv-shelf h2 small{font:700 13px Manrope,sans-serif;color:var(--mut)}
-.tv-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px max(5vw,16px) 8px;scrollbar-width:none;scroll-padding:0 max(5vw,16px)}
-.tv-row::-webkit-scrollbar{display:none}
-.tv-ft{flex:0 0 124px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
-.tv-ft .tv-pw{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
-.tv-ft img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
-.tv-ft .tv-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-weight:800;font-size:13px;color:var(--mut)}
-.tv-ft .tv-rt,.tv-ft .tv-mk,.tv-ft .tv-ty{z-index:2}
-.tv-ft .tv-rt{position:absolute;left:6px;top:6px;background:#14202b;color:#fff;font:800 12px/1 Manrope,sans-serif;padding:4px 6px;border-radius:7px}
-.tv-ft .tv-mk{position:absolute;right:6px;top:6px;background:var(--key);color:#14202b;font:800 12px/1 Manrope,sans-serif;padding:4px 6px;border-radius:7px}
-.tv-ft .tv-ty{position:absolute;left:6px;bottom:6px;background:var(--river);color:#fff;font:800 11px/1 Manrope,sans-serif;padding:4px 6px;border-radius:7px}
-.tv-ft b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.25;margin-top:6px}
-.tv-ft span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--mut)}
-.tv-ft:focus-visible .tv-pw{outline:3px solid var(--key);outline-offset:2px}
-.tv-note{margin:16px max(5vw,16px);padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;color:var(--mut)}
-.tv-foot{display:flex;gap:12px;align-items:center;margin:26px max(5vw,16px) 40px;font-size:12.5px;color:var(--mut)}
+#tv button{font:inherit;color:inherit;cursor:pointer}
+.tv-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:var(--tb)}
+.tv-sq{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--tl);font-size:22px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center}
+.tv-bar b{flex:1;font:800 20px Manrope,sans-serif}.tv-bar b i{font-style:normal;color:var(--tv)}
+.tv-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none}.tv-ov.on{display:block}
+.tv-dr{position:fixed;top:0;bottom:0;left:0;z-index:71;width:min(78vw,300px);background:var(--tp);padding:max(16px,env(safe-area-inset-top)) 12px 20px;transform:translateX(-102%);transition:transform .25s ease;overflow-y:auto;color:#fff}
+.tv-dr.on{transform:none}
+.tv-dr h2{font:800 24px Manrope,sans-serif;margin:4px 8px 16px}.tv-dr h2 i{font-style:normal;color:var(--tv)}
+.tv-dr button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;border-radius:12px;background:none;padding:0 12px;font:800 17px Manrope,sans-serif!important;color:#fff;text-align:left}
+.tv-dr button span{width:28px;text-align:center;font-size:20px}
+.tv-dr button[aria-current=true]{background:var(--tv)}
+.tv-dr hr{border:0;border-top:2px solid var(--tl);margin:10px 4px}
+.tv-hero{display:block;width:100%;aspect-ratio:860/296;object-fit:cover;background:var(--tp)}
+.tv-stamp{display:inline-block;margin:10px 14px 0;background:var(--key);color:#14202b;font:800 13px Manrope,sans-serif;padding:4px 10px;border-radius:99px}
+.tv-h{font:800 19px Manrope,sans-serif;margin:20px 14px 10px;display:flex;align-items:center;gap:8px}
+.tv-sec{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.tv-sec button{min-height:92px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 16px Manrope,sans-serif!important;color:#fff}
+.tv-sec button span{font-size:30px;line-height:1}
+.tv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px}
+.tv-cat{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--tp);display:flex;flex-direction:column;text-align:center}
+.tv-cat img{width:100%;aspect-ratio:279/150;object-fit:cover;display:block;background:var(--tl)}
+.tv-cat span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:3px 4px;font:800 12.5px/1.15 Manrope,sans-serif;background:var(--tp)}
+.tv-cat.all{background:var(--tv)}.tv-cat.all b{display:flex;align-items:center;justify-content:center;aspect-ratio:279/150;font-size:28px}.tv-cat.all span{background:var(--tv)}
+.tv-list{display:flex;flex-direction:column;gap:10px;padding:0 14px}
+.tv-fc{display:flex;gap:12px;border:0;border-radius:16px;background:var(--tp);padding:10px;text-align:left;width:100%}
+.tv-fc img{flex:none;width:88px;aspect-ratio:2/3;border-radius:10px;object-fit:cover;background:var(--tl)}
+.tv-fc div{min-width:0;flex:1}
+.tv-fc b{display:block;font:800 16.5px/1.2 Manrope,sans-serif}
+.tv-fc small{display:block;color:var(--tm);font-weight:700;font-size:12.5px;margin:2px 0 6px}
+.tv-fc p{margin:6px 0 0;font-size:13.5px;line-height:1.4;color:#e4e0f5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tv-bd{display:flex;flex-wrap:wrap;gap:5px}
+.tv-bd span{font:800 12.5px/1 Manrope,sans-serif;padding:5px 8px;border-radius:8px;background:var(--tl)}
+.tv-bd .st{background:var(--key);color:#14202b}.tv-bd .pl{background:#1d9e75}.tv-bd .rn{background:#534ab7}.tv-bd .my{background:#d23c6b}
+.tv-note{margin:16px 14px;padding:16px;border-radius:14px;background:var(--tp);color:var(--tm);font-weight:700}
+.tv-q{display:block;width:calc(100% - 28px);margin:6px 14px 12px;min-height:48px;border-radius:14px;border:2px solid var(--tv);background:var(--tp);color:#fff;font:800 17px Manrope,sans-serif;padding:0 14px}
+.tv-foot{display:flex;gap:12px;align-items:center;margin:28px 14px 40px;font-size:12px;color:var(--tm)}
 .tv-foot img{width:40px;height:auto;flex:none}
-.tv-fs{position:fixed;inset:0;z-index:68;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.tv-fs{position:fixed;inset:0;z-index:72;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 .tv-fs.on{display:flex}
-.tv-fbox{background:var(--bg);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px max(22px,env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.tv-fbox{background:var(--tp,#1a1730);color:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px max(22px,env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
 .tv-fhd{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:start}
-.tv-fhd img{width:112px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--card);display:block}
-.tv-fhd h3{font:700 19px/1.15 Unbounded,sans-serif;margin:0 0 3px;overflow-wrap:anywhere}
-.tv-fhd .tv-uk{font-weight:700;color:var(--mut);margin:0 0 6px;font-size:15px}
-.tv-fhd .tv-meta{font-size:13.5px;color:var(--mut);margin:0 0 8px}
-.tv-rts{display:flex;flex-wrap:wrap;gap:6px}
-.tv-rts span{font:800 13.5px Manrope,sans-serif;padding:4px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
-.tv-rts .tv-im{background:var(--key);color:#14202b;border-color:var(--key)}
-.tv-fx{position:sticky;top:0;float:right;margin:-4px -4px 0 8px;min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px Manrope,sans-serif;cursor:pointer;z-index:1}
-.tv-fov{font-size:15px;margin:14px 0 4px}
-.tv-fov small{display:inline-block;font-size:12px;font-weight:800;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px}
-.tv-fw h4{font:800 15px Manrope,sans-serif;margin:16px 0 6px}
+.tv-fhd img{width:112px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#2b2650;display:block}
+.tv-fhd h3{font:800 20px/1.15 Manrope,sans-serif;margin:0 0 3px;overflow-wrap:anywhere}
+.tv-fhd .tv-uk{font-weight:700;color:#b9b3d6;margin:0 0 6px;font-size:14px}
+.tv-fhd .tv-meta{font-size:13.5px;color:#b9b3d6;margin:0 0 8px;font-weight:700}
+.tv-fx{float:right;margin:-4px -4px 0 8px;width:44px;height:44px;border-radius:12px;border:0;background:#2b2650;color:#fff;font:800 18px Manrope,sans-serif;cursor:pointer}
+.tv-fov{font-size:15.5px;margin:14px 0 4px;line-height:1.5}
+.tv-fov small{display:inline-block;font-size:12px;font-weight:800;color:#b9b3d6;background:#2b2650;border-radius:6px;padding:0 6px;margin-left:4px}
+.tv-fw h4{font:800 16px Manrope,sans-serif;margin:16px 0 6px}
 .tv-fw .tv-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:13.5px}
-.tv-fw .tv-grp i{font-style:normal;color:var(--mut);font-weight:700;min-width:88px}
-.tv-fw .tv-grp b{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13.5px}
-.tv-fw a{color:var(--river);font-weight:800;font-size:14px}
-.tv-fw p{margin:0;font-size:14px;color:var(--mut)}
-.tv-fbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.tv-fbt button{min-height:50px;border-radius:14px;border:1px solid var(--river);background:var(--card);color:var(--river);font:800 15px Manrope,sans-serif;cursor:pointer}
-.tv-fbt button[aria-pressed=true]{background:var(--river);color:#fff}
-.tv-fsrc{font-size:12px;color:var(--mut);margin:12px 0 0}
+.tv-fw .tv-grp i{font-style:normal;color:#b9b3d6;font-weight:800;min-width:88px}
+.tv-fw .tv-grp b{background:#2b2650;border-radius:8px;padding:4px 9px;font-size:13.5px}
+.tv-fw a{color:#f2a900;font-weight:800;font-size:14px}
+.tv-fw p{margin:0;font-size:14px;color:#b9b3d6}
+.tv-fbt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tv-fbt button{min-height:56px;border-radius:14px;border:0;background:#2b2650;color:#fff;font:800 22px Manrope,sans-serif;cursor:pointer}
+.tv-fbt #bw[aria-pressed=true]{background:#d23c6b}.tv-fbt #bd[aria-pressed=true]{background:#1d5fa8}.tv-fbt #bs[aria-pressed=true]{background:#1d9e75}
+.tv-fsrc{font-size:12px;color:#b9b3d6;margin:12px 0 0}
 </style>
-<section id="tv" hidden aria-label="Релакс ТВ">
-  <nav class="tv-tabs" role="tablist" aria-label="Розділи"><button role="tab" data-tab="home" aria-selected="false">🏠 Квартири</button><button role="tab" data-tab="tv" aria-selected="true">📺 Релакс ТВ</button></nav>
-  <header class="tv-top"><h1>Релакс ТВ</h1><p>Фільми й серіали з усього світу · де дивитися в Польщі</p><span class="stamp" id="tvstamp" hidden></span></header>
-  <div id="tvbody"><p class="tv-note">Завантажую полиці…</p></div>
+<section id="tv" hidden aria-label="Relax TV">
+  <div class="tv-bar"><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button></div>
+  <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
+<div class="tv-ov" id="tv-ov"></div>
+<nav class="tv-dr" id="tv-dr" aria-label="Меню Relax TV"><h2>Relax <i>TV</i></h2>
+  <button data-go="home"><span>⌂</span>Головна</button><button data-go="films"><span>🎬</span>Фільми</button><button data-go="soon:Серіали"><span>📺</span>Серіали</button>
+  <button data-go="my"><span>♥</span>Моє</button><button data-go="soon:Під настрій"><span>🪷</span>Під настрій</button><button data-go="films"><span>▦</span>Категорії</button><button data-go="search"><span>🔍</span>Пошук</button>
+  <hr><button data-go="flats"><span>🏠</span>Квартири</button></nav>
 <div class="tv-fs" id="tv-fs" role="dialog" aria-modal="true" aria-label="Фільм"><div class="tv-fbox" id="tv-fbox"></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-let F=null,loaded=false,MY={w:{},s:{}};
-try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY=m}catch(e){}
+let F=null,loaded=false,MY={w:{},s:{},d:{}};
+try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY={d:{},...m}}catch(e){}
 const saveMy=()=>ls("relax-my",JSON.stringify(MY));
 const tv=$("#tv");
+const HOME=["drama","comedy","melo","ero","thriller","detective","crime","action","adventure","true","history","war","bio","sport","doc","disaster","survival","spy","mafia","court"];
+const PIC=new Set(HOME);
+const NAME={drama:"Драма",comedy:"Комедія",melo:"Мелодрама / Романтика",ero:"Еротика 18+",thriller:"Трилер",detective:"Детектив",crime:"Кримінал",action:"Бойовик",adventure:"Пригоди",true:"На реальних подіях",history:"Історичне",war:"Військове",bio:"Біографічне",sport:"Спортивне",doc:"Документальне",disaster:"Катастрофи",survival:"Виживання",spy:"Шпигуни / Спецслужби",mafia:"Мафія",court:"Судові справи"};
+const JOIN={melo:["melo","romance"]};
+let view="home",stack=[];
 function show(tab){
+  if(tab==="flats"){tv.hidden=true;drawer(false);ls("dom-tab","home");document.querySelectorAll("#tabs0 [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab==="home")));return}
   const on=tab==="tv";tv.hidden=!on;
-  document.querySelectorAll(".tv-tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
+  document.querySelectorAll("#tabs0 [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
   ls("dom-tab",tab);
   if(on&&!loaded)load();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.closest(".tv-tabs"))show(b.dataset.tab)});
-function item(k){return(F&&F.items[k])||MY.w[k]||MY.s[k]||null}
+function drawer(on){$("#tv-dr").classList.toggle("on",on);$("#tv-ov").classList.toggle("on",on)}
+$("#tv-mn").onclick=()=>drawer(true);$("#tv-ov").onclick=()=>drawer(false);
+$("#tv-sr").onclick=()=>go("search");
+$("#tv-dr").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);if(b.dataset.go==="flats")show("flats");else{stack=[];go(b.dataset.go)}});
+function go(v,back){if(!back&&v!==view)stack.push(view);view=v;render();tv.scrollTop=0;
+  const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top&&!(top==="films"&&b.textContent.includes("Категорії")))))}
+function backBtn(t){return`<div class="tv-h"><button class="tv-sq" data-back aria-label="Назад">←</button>${esc(t)}</div>`}
+function item(k){return(F&&F.items[k])||MY.w[k]||MY.s[k]||MY.d[k]||null}
 function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w}}
-function rate(x){return x.r?"⭐ "+x.r.toFixed(1):x.tm?"TMDB "+x.tm.toFixed(1):""}
-function tile(k){const x=item(k);if(!x)return"";const mk=MY.s[k]?"✓":MY.w[k]?"♡":"";
-  return`<button class="tv-ft" data-k="${esc(k)}"><div class="tv-pw"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" width="240" height="360" onerror="this.remove()"><span class="tv-np">${esc(x.o)}</span>${rate(x)?`<span class="tv-rt">${rate(x)}</span>`:""}${mk?`<span class="tv-mk">${mk}</span>`:""}${x.k==="t"?`<span class="tv-ty">серіал</span>`:""}</div><b>${esc(x.o)}</b>${x.u&&x.u!==x.o?`<span>${esc(x.u)}</span>`:`<span>${esc(x.y||"")}</span>`}</button>`}
-function shelf(e,t,keys){keys=keys.filter(item);if(!keys.length)return"";return`<section class="tv-shelf"><h2>${e} ${esc(t)} <small>${keys.length}</small></h2><div class="tv-row">${keys.map(tile).join("")}</div></section>`}
-function render(){
-  const want=Object.keys(MY.w),seen=Object.keys(MY.s);let h=shelf("♡","Хочу подивитись",want.reverse());
-  if(F)h+=F.shelves.map(s=>shelf(s.e,s.t,s.ids)).join("");
-  else h+=`<p class="tv-note">Полиці зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше. «Моє» працює і без них.</p>`;
-  h+=shelf("✓","Переглянуто",seen.reverse());
+const shelfOf=id=>F&&F.shelves.find(s=>s.id===id);
+function idsOf(id){const ids=(JOIN[id]||[id]).flatMap(i=>(shelfOf(i)||{}).ids||[]);return[...new Set(ids)]}
+function titleOf(id){return NAME[id]||(shelfOf(id)||{}).t||""}
+function picOf(id){if(PIC.has(id))return"tv/"+id+".jpg";const k=idsOf(id)[0];return k&&item(k)?item(k).p:""}
+function cat(id){return`<button class="tv-cat" data-cat="${esc(id)}"><img src="${esc(picOf(id))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(titleOf(id))}</span></button>`}
+const dur=x=>x.k==="t"?(x.n?x.n+" сез.":""):(x.rt?Math.floor(x.rt/60)+" год "+x.rt%60+" хв":"");
+function where1(w){if(!w)return"";if(w.f&&w.f.length)return`<span class="pl">▶ ${esc(w.f[0])}</span>`;if(w.s&&w.s.length)return`<span class="pl">▶ ${esc(w.s[0])}</span>`;if(w.r&&w.r.length)return`<span class="rn">₿ оренда</span>`;if(w.b&&w.b.length)return`<span class="rn">купити</span>`;return""}
+function card(k){const x=item(k);if(!x)return"";const mk=MY.s[k]?"✓":MY.d[k]?"▶":MY.w[k]?"♥":"";
+  return`<button class="tv-fc" data-k="${esc(k)}"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><div><b>${esc(x.u||x.o)}</b><small>${[x.y,dur(x)].filter(Boolean).map(esc).join(" · ")}</small>
+  <div class="tv-bd">${x.r?`<span class="st">★ ${x.r.toFixed(1)}</span>`:x.tm?`<span class="st">★ ${x.tm.toFixed(1)}</span>`:""}${where1(x.w)}${mk?`<span class="my">${mk}</span>`:""}</div>${x.ov?`<p>${esc(x.ov)}</p>`:""}</div></button>`}
+function render(){let h="";const[v,arg]=view.split(":");
+  if(v==="home"){
+    h=`<img class="tv-hero" src="tv/hero.jpg" alt="Relax TV — твій кінопростір для відпочинку">${F?`<span class="tv-stamp">Оновлено ${esc(F.updated)}</span>`:""}
+    <div class="tv-h">Основні розділи</div><div class="tv-sec">
+    <button data-go="films" style="background:#5b3fd6"><span>🎬</span>Фільми</button><button data-go="soon:Серіали" style="background:#1d5fa8"><span>📺</span>Серіали</button>
+    <button data-go="my" style="background:#d23c6b"><span>♥</span>Моє</button><button data-go="soon:Під настрій" style="background:#d97a00"><span>🪷</span>Під настрій</button></div>
+    <div class="tv-h">Категорії</div>`;
+    h+=F?`<div class="tv-grid">${HOME.filter(id=>idsOf(id).length).map(cat).join("")}<button class="tv-cat all" data-go="films"><b>▦</b><span>Усі категорії</span></button></div>`:`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`;
+  }else if(v==="films"){
+    h=backBtn("Усі категорії фільмів");
+    const all=F?[...HOME,...F.shelves.map(s=>s.id).filter(id=>!HOME.includes(id)&&id!=="romance")].filter(id=>idsOf(id).length):[];
+    h+=all.length?`<div class="tv-grid">${all.map(cat).join("")}</div>`:`<p class="tv-note">Категорії ще не завантажились.</p>`;
+  }else if(v==="cat"){
+    const ids=idsOf(arg);h=backBtn(titleOf(arg)+" · "+ids.length)+`<div class="tv-list">${ids.map(card).join("")}</div>`;
+  }else if(v==="my"){
+    h=backBtn("Моє");
+    const part=(t,o)=>{const ks=Object.keys(o).reverse();return`<div class="tv-h">${t} <small style="color:var(--tm)">${ks.length}</small></div>`+(ks.length?`<div class="tv-list">${ks.map(card).join("")}</div>`:`<p class="tv-note">Поки порожньо</p>`)};
+    h+=part("♥ Хочу подивитися",MY.w)+part("▶ Дивлюся",MY.d)+part("✓ Переглянуто",MY.s);
+  }else if(v==="search"){
+    h=backBtn("Пошук")+`<input class="tv-q" id="tv-q" type="search" placeholder="Назва фільму" autocomplete="off"><div class="tv-list" id="tv-res"></div>`;
+  }else if(v==="soon"){
+    h=backBtn(arg)+`<p class="tv-note">Цей розділ готуємо — з'явиться найближчим часом.</p>`;
+  }
   $("#tvbody").innerHTML=h;
+  if(v==="search"){const q=$("#tv-q");q.focus();q.oninput=()=>{const t=q.value.trim().toLowerCase();
+    const ks=t.length<2||!F?[]:Object.keys(F.items).filter(k=>{const x=F.items[k];return(x.u||"").toLowerCase().includes(t)||(x.o||"").toLowerCase().includes(t)}).slice(0,40);
+    $("#tv-res").innerHTML=t.length<2?"":ks.length?ks.map(card).join(""):`<p class="tv-note">Нічого не знайдено</p>`}}
 }
-function load(){loaded=true;
-  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;F=j;
-    const st=$("#tvstamp");st.textContent="Оновлено "+j.updated;st.hidden=false;render()}).catch(()=>{F=null;loaded=false;render()});
+function load(){loaded=true;render();
+  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;F=j;render()}).catch(()=>{F=null;loaded=false;render()});
 }
-const dur=x=>x.k==="t"?(x.n?x.n+" "+(x.n%10===1&&x.n%100!==11?"сезон":x.n%10>=2&&x.n%10<=4&&(x.n%100<12||x.n%100>14)?"сезони":"сезонів"):""):(x.rt?Math.floor(x.rt/60)+" год "+x.rt%60+" хв":"");
 function where(w){if(!w||!(w.s||w.f||w.r||w.b))return`<p>Зараз у польських сервісах не знайдено.</p>`;
   const g=(t,a)=>a&&a.length?`<div class="tv-grp"><i>${t}</i>${a.map(n=>`<b>${esc(n)}</b>`).join("")}</div>`:"";
   return g("Підписка",w.s)+g("Безкоштовно",w.f)+g("Оренда",w.r)+g("Купити",w.b)+(w.l?`<a href="${esc(w.l)}" target="_blank" rel="noopener">Усі варіанти →</a>`:"")}
 let cur="";
 function open(k){const x=item(k);if(!x)return;cur=k;
   $("#tv-fbox").innerHTML=`<button class="tv-fx" id="tv-fx" aria-label="Закрити">✕</button>
-  <div class="tv-fhd"><img src="${esc(x.p)}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${esc(x.o)}</h3>${x.u&&x.u!==x.o?`<p class="tv-uk">${esc(x.u)}</p>`:""}
+  <div class="tv-fhd"><img src="${esc(x.p)}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${esc(x.u||x.o)}</h3>${x.u&&x.u!==x.o?`<p class="tv-uk">${esc(x.o)}</p>`:""}
   <p class="tv-meta">${[x.y,x.k==="t"?"серіал":"фільм",dur(x),(x.g||[]).join(", ")].filter(Boolean).map(esc).join(" · ")}</p>
-  <div class="tv-rts">${x.r?`<span class="tv-im">⭐ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
+  <div class="tv-bd">${x.r?`<span class="st">★ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
   <div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
-  <div class="tv-fbt"><button id="bw" aria-pressed="${!!MY.w[k]}">♡ Хочу подивитись</button><button id="bs" aria-pressed="${!!MY.s[k]}">✓ Переглянуто</button></div>
+  <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
-  $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;$("#tv-fx").focus({preventScroll:true});
+  $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
 }
 function close(){$("#tv-fs").classList.remove("on");cur=""}
-function toggle(list,other){const x=item(cur);if(!x)return;if(MY[list][cur])delete MY[list][cur];else{MY[list][cur]=snap(x);delete MY[other][cur]}saveMy();
-  const y=tv.scrollTop;render();tv.scrollTop=y;$("#bw").setAttribute("aria-pressed",String(!!MY.w[cur]));$("#bs").setAttribute("aria-pressed",String(!!MY.s[cur]))}
-$("#tvbody").addEventListener("click",e=>{const t=e.target.closest(".tv-ft");if(t)open(t.dataset.k)});
-$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w","s");else if(e.target.closest("#bs"))toggle("s","w")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#tv-fs").classList.contains("on"))close()});
+function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
+  const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
+$("#tvbody").addEventListener("click",e=>{const t=e.target.closest("[data-k]"),c=e.target.closest("[data-cat]"),g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
+  if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
+$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#tv-fs").classList.contains("on"))close();else drawer(false)}});
 show(ls("dom-tab")==="tv"?"tv":"home");
 }
 </script>
