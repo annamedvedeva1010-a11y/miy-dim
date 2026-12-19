@@ -598,7 +598,9 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 #tv.tvm .tv-pc b{font-size:19px}#tv.tvm .tv-pc .rt{font-size:17px;padding:5px 8px}
 #tv.tvm .tv-pc:hover img,#tv.tvm .tv-pc:focus img{outline:5px solid #fff;outline-offset:3px}
 #tv.tvm .tv-top{margin:16px 24px 0;padding:18px 0}
-#tv.tvm .tv-md button{min-width:96px;min-height:84px;font-size:30px}#tv.tvm .tv-md i{font-size:15px}
+#tv.tvm .tv-md button{min-width:96px;min-height:84px;font-size:30px}#tv.tvm .tv-md{gap:10px;padding-bottom:12px}
+#tv.tvm .tv-md button{width:auto;padding:8px 16px}
+#tv.tvm .tv-md button i{font-size:17px;max-width:none;overflow:visible}
 #tv.tvm .tv-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:12px;padding:0 24px}
 #tv.tvm .tv-cat span{font-size:16px;min-height:40px}
 #tv.tvm .tv-cat:hover,#tv.tvm .tv-cat:focus{outline:5px solid #fff;outline-offset:2px}
@@ -881,7 +883,7 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   <div class="tv-bd">${x.r?`<span class="st">★ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
   ${x.aw?`<div class="tv-bd" style="margin-top:12px">${Object.values(x.aw).flat().map(w=>`<span class="aw">🏆 ${esc(w[1])} · ${w[0]}</span>`).join("")}</div>`:""}
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
-  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+" частини":""}</small></div>`
+  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+(x.k==="t"?" серій":" частини"):""}</small></div>`
    :isFree(x)&&x.w&&x.w.l?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(x.w.f[0])}</button><small>Безкоштовно · відкриється «де дивитися» — пультом натисни ${esc(x.w.f[0])}</small></div>`:""}
   <div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>

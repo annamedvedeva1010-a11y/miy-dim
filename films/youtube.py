@@ -17,24 +17,25 @@ from difflib import SequenceMatcher
 CHANNELS = [
     ('https://www.youtube.com/user/FilmUaGroup/videos', 'ua', 'uk-UA'),
     ('https://www.youtube.com/user/mosfilm/videos', 'ru', 'ru-RU'),
-    ('https://www.youtube.com/user/LenfilmVideo/videos', 'ru', 'ru-RU'),
     ('https://www.youtube.com/user/RVisionGorky/videos', 'ru', 'ru-RU'),
-    ('https://www.youtube.com/user/starmedia/videos', 'ru', 'ru-RU'),
-    ('https://www.youtube.com/user/FilmDirection1/videos', 'ru', 'ru-RU'),
-    ('https://www.youtube.com/user/KinoKollekciya/videos', 'ru', 'ru-RU'),
+    ('https://www.youtube.com/user/starmedia/videos', 'ru', 'ru-RU'),          # тепер «КИНОХАБ»: фільми + серіали
+    ('https://www.youtube.com/user/KinoKollekciya/videos', 'ru', 'ru-RU'),     # назви «Жанр "Назва" / 1939»
     ('https://www.youtube.com/@FilmRiseMovies/videos', 'en', 'en-US'),
     ('https://www.youtube.com/@Popcornflix/videos', 'en', 'en-US'),
-    ('https://www.youtube.com/@alefilmy/videos', 'pl', 'pl-PL'),
+    ('https://www.youtube.com/@superfilmPL/videos', 'pl', 'pl-PL'),            # SUPERFILM (official), повні фільми
+    ('https://www.youtube.com/@alefilmy/videos', 'pl', 'pl-PL'),               # Monolith, зараз «Zaraz wracam» — повернуться самі
     ('https://www.youtube.com/@bigtimedarmowefilmy/videos', 'pl', 'pl-PL'),
-    ('https://www.youtube.com/@KinoSwiatVOD/videos', 'pl', 'pl-PL'),
     ('https://www.youtube.com/@salakinowa/videos', 'pl', 'pl-PL'),
-    ('https://www.youtube.com/@StudioFilmoweTOR/videos', 'pl', 'pl-PL'),
 ]
+# Прибрано 19.12: LenfilmVideo (каналу більше немає), @StudioFilmoweTOR (такого каналу немає),
+# @KinoSwiatVOD (лишилось 1 відео), FilmDirection1 (майже без фільмів).
 PER_CHANNEL = 400        # найновіші відео каналу
 MIN_SEC = 50 * 60        # повний фільм — від 50 хвилин
 JUNK = r'(full\s*movie|cały\s*film|caly\s*film|film\s*pełnometrażowy|lektor\s*pl|napisy\s*pl|полный\s*фильм|' \
        r'фильм\s*целиком|повний\s*фільм|фильм|фільм|film|movie|full\s*hd|fullhd|ultra\s*hd|4k|hd|1080p|720p|' \
        r'smotret\w*|смотреть\w*|дивитис\w*|онлайн|online|бесплатно|безкоштовно|za\s*darmo|кино|кіно|official)'
+SERIES = re.compile(r'(все\s*серии|усі\s*серії|всі\s*серії|\d+\s*-\s*\d+\s*сери|сезон|сериал|серіал|\bodcinek|\bepisode|\bs\d+\s*e\d+)', re.I)
+EPN = re.compile(r'(\d+)\s*(?:-\s*\d+\s*)?(?:-?я\s*)?(?:серия|серія|серії|серии|odcinek|episode|ep\.?)\b', re.I)
 PART = re.compile(r'(\d)\s*(?:-?я\s*)?(?:серия|серія|część|czesc|part|ч\.|часть|частина)', re.I)
 
 
@@ -49,13 +50,42 @@ def parse(title):
     years = re.findall(r'(?<!\d)(19[2-9]\d|20[0-3]\d)(?!\d)', title)
     m = PART.search(title)
     part = int(m.group(1)) if m else 1
+    q = re.search(r'[«"“„]([^«»"“”„]{2,80})[»"”“]', title)
+    if q and len(title.split(q.group(0))[0].split()) <= 4:
+        title = q.group(1) + ' ' + title.split(q.group(0), 1)[1]   # «Жанр "Назва" / 1939» → «Назва / 1939»
     base = re.split(r'[\(\[\|/]| - | – | — |#', title)[0]
+    base = re.split(r'(?<=\w{4})\.\s+(?=[А-ЯЁІЇЄA-Z0-9])', base)[0]                   # «Назва. Драма. Лучшие фильмы» → «Назва»
     base = PART.sub(' ', base)
     base = re.sub(JUNK, ' ', base, flags=re.I)
     base = re.sub(r'(?<!\d)(19|20)\d\d(?!\d)', ' ', base)
     base = re.sub(r'[«»"“”„:!?.,]+', ' ', base)
     base = re.sub(r'\s+', ' ', base).strip(' -–—')
     return base, (int(years[-1]) if years else None), part
+
+
+def episode(title):
+    """Серіал? → (сезон, серія); 'Все серии' → серія 0 (одне довге відео). Не серіал → None."""
+    if not SERIES.search(title):
+        return None
+    se = re.search(r'(\d+)\s*(?:-?й\s*)?(?:сезон|sezon|season)', title, re.I)
+    m = EPN.search(title)
+    return (int(se.group(1)) if se else 1, 0 if re.search(r'вс[еі]\s*сер|усі\s*сер', title, re.I) else (int(m.group(1)) if m else 0))
+
+
+def match_tv(tmdb, base, lang):
+    """Серіал у TMDB за назвою: беремо лише найкращий однозначний збіг."""
+    if len(base) < 2:
+        return None
+    good = []
+    for x in ((tmdb('/search/tv', query=base, language=lang) or {}).get('results') or [])[:10]:
+        sc = max(SequenceMatcher(None, norm(base), norm(x.get('name'))).ratio(),
+                 SequenceMatcher(None, norm(base), norm(x.get('original_name'))).ratio())
+        if sc >= 0.85:
+            good.append((sc, x['id']))
+    good.sort(reverse=True)
+    if not good or (len(good) > 1 and good[1][0] == good[0][0] and good[1][1] != good[0][1]):
+        return None
+    return good[0][1]
 
 
 def channel(url):
@@ -89,7 +119,7 @@ def match(tmdb, base, year, lang):
             ty = int((x.get('release_date') or '0000')[:4] or 0)
             if year and ty and abs(ty - year) > 1:
                 continue
-            if not year and (not ty or ty >= this_year - 1):
+            if not ty or ty >= this_year - 1:          # новинок безкоштовно на YouTube не буває (Одіссея, Вантаж…)
                 continue
             sc = max(SequenceMatcher(None, norm(base), norm(x.get('title'))).ratio(),
                      SequenceMatcher(None, norm(base), norm(x.get('original_title'))).ratio())
@@ -115,50 +145,77 @@ def is_hd(vid):
 
 
 def collect(tmdb, cache, log):
-    """→ {tmdb_id: {'yt': [videoId, ...за частинами], 'yl': 'ru'}}, кожен фільм — одна мова (перший канал списку)."""
-    cache.pop('yt', None)               # старі відповідності (до перевірки року) — перерахувати
-    yc = cache.setdefault('yt2', {})
-    found, stat = {}, []
+    """→ ({tmdb_id фільму: {'yt': [...частини], 'yl', 'hd'}}, {tmdb_id серіалу: {'yt': [...серії], 'yl', 'hd'}}).
+    Кожен фільм/серіал — одна мова (перший канал списку)."""
+    cache.pop('yt', None)
+    cache.pop('yt2', None)              # старі відповідності (серіали йшли як фільми) — перерахувати
+    yc = cache.setdefault('yt3', {})
+    found, tv, stat = {}, {}, []
     for url, lang, tl in CHANNELS:
         name = url.split('/')[-2]
         try:
-            one(url, lang, tl, name, yc, found, stat, tmdb)
+            one(url, lang, tl, name, yc, found, tv, stat, tmdb)
         except Exception as e:
             stat.append(f'{name}: ✕ помилка {type(e).__name__}: {e}'[:200])
     for s in stat:
         log('YouTube', s)
-    out = {}
     hd = cache.setdefault('ythd', {})
-    for tid, f in found.items():
-        parts = [f['parts'][k] for k in sorted(f['parts'])]
-        v = parts[0]
+
+    def hd_of(v):
         if hd.get(v) is None:
             hd[v] = is_hd(v)
-        out[tid] = {'yt': parts[:6], 'yl': f['yl'], 'hd': hd[v] if hd[v] is not None else 1}
-    log(f'YouTube: фільмів разом {len(out)}, з них HD {sum(1 for o in out.values() if o["hd"])}')
-    return out
+        return hd[v] if hd[v] is not None else 1
+    out = {}
+    for tid, f in found.items():
+        parts = [f['parts'][k] for k in sorted(f['parts'])]
+        out[tid] = {'yt': parts[:6], 'yl': f['yl'], 'hd': hd_of(parts[0])}
+    out_tv = {}
+    for tid, f in tv.items():
+        eps = [f['eps'][k] for k in sorted(f['eps'])]
+        out_tv[tid] = {'yt': eps[:60], 'yl': f['yl'], 'hd': hd_of(eps[0])}
+    log(f'YouTube: фільмів разом {len(out)}, з них HD {sum(1 for o in out.values() if o["hd"])}; '
+        f'серіалів {len(out_tv)}, з них HD {sum(1 for o in out_tv.values() if o["hd"])}')
+    return out, out_tv
 
 
-def one(url, lang, tl, name, yc, found, stat, tmdb):
+def one(url, lang, tl, name, yc, found, tv, stat, tmdb):
         ents, err = channel(url)
         if ents is None:
             stat.append(f'{name}: ✕ {err}')
             return
-        n_long = n_ok = 0
+        n_long = n_ok = n_ser = n_ser_ok = 0
         for e in ents:
-            if not isinstance(e, dict) or (e.get('duration') or 0) < MIN_SEC:
+            if not isinstance(e, dict):
+                continue
+            title, dur, vid = e.get('title') or '', e.get('duration') or 0, e['id']
+            ep = episode(title)
+            if ep is not None:
+                if dur < 20 * 60:                      # серія — від 20 хв (мультики й уривки не беремо)
+                    continue
+                n_ser += 1
+                c = yc.get(vid)
+                if c is None:
+                    base, _, _ = parse(title)
+                    c = yc[vid] = {'s': match_tv(tmdb, base, tl) or 0, 'e': list(ep)}
+                if not c.get('s'):
+                    continue
+                n_ser_ok += 1
+                f = tv.setdefault(c['s'], {'eps': {}, 'yl': lang})
+                if f['yl'] == lang:
+                    f['eps'].setdefault(tuple(c['e']), vid)
+                continue
+            if dur < MIN_SEC:
                 continue
             n_long += 1
-            vid = e['id']
             c = yc.get(vid)
             if c is None:
-                base, year, part = parse(e.get('title') or '')
+                base, year, part = parse(title)
                 tid = match(tmdb, base, year, tl)
                 c = yc[vid] = {'t': tid or 0, 'p': part}
-            if not c['t']:
+            if not c.get('t'):
                 continue
             n_ok += 1
             f = found.setdefault(c['t'], {'parts': {}, 'yl': lang})
             if f['yl'] == lang:
                 f['parts'].setdefault(c.get('p', 1), vid)
-        stat.append(f'{name}: відео {len(ents)}, фільмів ≥50 хв {n_long}, впізнано {n_ok}')
+        stat.append(f'{name}: відео {len(ents)}, фільмів ≥50 хв {n_long}, впізнано {n_ok}; серій {n_ser}, впізнано {n_ser_ok}')

@@ -83,7 +83,7 @@ def days_old(s):
 
 # ---------- полиці ----------
 # Розділ 1 (перевірочний): Фільми → Основні жанри. Далі масштабуємо на теми, документальне, серіали.
-VERSION = 'genres-6-yt'
+VERSION = 'genres-7-yt'
 KIDS = '16,10751'          # мультики й сімейне — низький пріоритет: у дорослі полиці не беремо
 
 
@@ -466,17 +466,21 @@ def main():
 
     # ---- безкоштовно на YouTube (офіційні канали) ----
     try:
-        yt = youtube.collect(tmdb, cache, log)
+        yt, ytv = youtube.collect(tmdb, cache, log)
     except Exception as e:
         log('YouTube: помилка', e)
-        yt = {}
-    if yt:
-        for k, x in dict(pmap(lambda t: details('movie', t, cache), list(yt))).items():
+        yt, ytv = {}, {}
+    ytall = {**{'m' + str(t): y for t, y in yt.items()}, **{'t' + str(t): y for t, y in ytv.items()}}
+    if ytall:
+        jobs = [('movie', t) for t in yt] + [('tv', t) for t in ytv]
+        for k, x in dict(pmap(lambda j: details(j[0], j[1], cache), jobs)).items():
             if x:
                 cards[k] = x
-        YTS = [('ua', '🇺🇦 Українською', '🇺🇦'), ('ru', 'Російською', 'RU'), ('en', 'English', '🇬🇧'), ('pl', 'Po polsku', '🇵🇱')]
-        for lang, t, e in YTS:
-            keys = sorted(('m' + str(tid) for tid, y in yt.items() if y['yl'] == lang and (cards.get('m' + str(tid)) or {}).get('pp')),
+        YTS = [('ua', '🇺🇦 Українською', '🇺🇦', 'm'), ('ru', 'Російською', 'RU', 'm'), ('en', 'English', '🇬🇧', 'm'),
+               ('pl', 'Po polsku', '🇵🇱', 'm'), ('tv', 'Серіали безкоштовно', '📺', 't')]
+        for lang, t, e, kind in YTS:
+            keys = sorted((k for k, y in ytall.items() if k[0] == kind and (kind == 't' or y['yl'] == lang)
+                           and (cards.get(k) or {}).get('pp')),
                           key=lambda k: score(cards[k]), reverse=True)
             for k in keys:
                 x = cards[k]
@@ -488,7 +492,7 @@ def main():
                 out_shelves.append({'id': 'yt_' + lang, 't': t, 'e': e, 'ids': keys})
                 log(f'YouTube {t}: {len(keys)}')
         for k, x in items.items():
-            y = yt.get(int(k[1:])) if k[0] == 'm' else None
+            y = ytall.get(k)
             if y:
                 x['yt'], x['yl'], x['hd'] = y['yt'], y['yl'], y.get('hd', 1)
 
