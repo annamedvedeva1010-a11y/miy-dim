@@ -62,7 +62,9 @@ def channel(url):
         r = subprocess.run([sys.executable, '-m', 'yt_dlp', '--flat-playlist', '-J', '--playlist-end', str(PER_CHANNEL),
                             '--no-warnings', '--extractor-args', 'youtubetab:approximate_date', url],
                            capture_output=True, text=True, timeout=300)
-        j = json.loads(r.stdout or '{}')
+        j = json.loads(r.stdout or '{}') or {}
+        if not isinstance(j, dict):
+            j = {}
     except Exception as e:
         return None, str(e)[:120]
     ents = [e for e in (j.get('entries') or []) if e and e.get('id')]
@@ -97,14 +99,29 @@ def collect(tmdb, cache, log):
     yc = cache.setdefault('yt', {})
     found, stat = {}, []
     for url, lang, tl in CHANNELS:
-        ents, err = channel(url)
         name = url.split('/')[-2]
+        try:
+            one(url, lang, tl, name, yc, found, stat, tmdb)
+        except Exception as e:
+            stat.append(f'{name}: ✕ помилка {type(e).__name__}: {e}'[:200])
+    for s in stat:
+        log('YouTube', s)
+    out = {}
+    for tid, f in found.items():
+        parts = [f['parts'][k] for k in sorted(f['parts'])]
+        out[tid] = {'yt': parts[:6], 'yl': f['yl']}
+    log(f'YouTube: фільмів разом {len(out)}')
+    return out
+
+
+def one(url, lang, tl, name, yc, found, stat, tmdb):
+        ents, err = channel(url)
         if ents is None:
             stat.append(f'{name}: ✕ {err}')
-            continue
+            return
         n_long = n_ok = 0
         for e in ents:
-            if (e.get('duration') or 0) < MIN_SEC:
+            if not isinstance(e, dict) or (e.get('duration') or 0) < MIN_SEC:
                 continue
             n_long += 1
             vid = e['id']
@@ -120,11 +137,3 @@ def collect(tmdb, cache, log):
             if f['yl'] == lang:
                 f['parts'].setdefault(c.get('p', 1), vid)
         stat.append(f'{name}: відео {len(ents)}, фільмів ≥50 хв {n_long}, впізнано {n_ok}')
-    for s in stat:
-        log('YouTube', s)
-    out = {}
-    for tid, f in found.items():
-        parts = [f['parts'][k] for k in sorted(f['parts'])]
-        out[tid] = {'yt': parts[:6], 'yl': f['yl']}
-    log(f'YouTube: фільмів разом {len(out)}')
-    return out

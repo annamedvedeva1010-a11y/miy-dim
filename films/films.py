@@ -370,7 +370,7 @@ def main():
     if os.environ.get('FORCE') != '1':
         try:
             old = json.load(open(OUT, encoding='utf8'))
-            if old.get('day') == TODAY.isoformat() and old.get('v') == VERSION:
+            if old.get('day') == TODAY.isoformat() and old.get('v') == VERSION and any(str(x.get('id', '')).startswith('yt_') for x in old.get('shelves', [])):
                 log('вже оновлено сьогодні')
                 return
         except Exception:
