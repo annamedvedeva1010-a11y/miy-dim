@@ -414,7 +414,8 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-tabs{display:flex;gap:6px;padding:8px max(5vw,16px);background:#123a6b}
 .tv-tabs button{flex:1;min-height:40px;border-radius:99px;border:0;background:#2a5590;color:#fff;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
 .tv-tabs button[aria-selected=true]{background:var(--key);color:#14202b}
-#tv,.tv-dr,.tv-fs{--tb:#0b0a14;--tp:#1a1730;--tl:#2b2650;--tv:#7c5cff;--tm:#b9b3d6}
+.tv-tabs button[data-tab=tv][aria-selected=true]{background:#e3122b;color:#fff}
+#tv,.tv-dr,.tv-fs{--tb:#08080a;--tp:#17161c;--tl:#2a2831;--tv:#e3122b;--tm:#b8b5c2;--tg:#f2b705}
 #tv{position:fixed;inset:0;z-index:66;background:var(--tb);color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font:16px/1.45 Manrope,system-ui,sans-serif}
 #tv[hidden]{display:none}
 #tv button{font:inherit;color:inherit;cursor:pointer}
@@ -429,17 +430,17 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-dr button span{width:28px;text-align:center;font-size:20px}
 .tv-dr button[aria-current=true]{background:var(--tv)}
 .tv-dr hr{border:0;border-top:2px solid var(--tl);margin:10px 4px}
-.tv-hero{display:block;width:100%;aspect-ratio:860/296;object-fit:cover;background:var(--tp)}
-.tv-stamp{display:inline-block;margin:10px 14px 0;background:var(--key);color:#14202b;font:800 13px Manrope,sans-serif;padding:4px 10px;border-radius:99px}
-.tv-h{font:800 19px Manrope,sans-serif;margin:20px 14px 10px;display:flex;align-items:center;gap:8px}
-.tv-sec{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
-.tv-sec button{min-height:92px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 16px Manrope,sans-serif!important;color:#fff}
-.tv-sec button span{font-size:30px;line-height:1}
-.tv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px}
-.tv-cat{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--tp);display:flex;flex-direction:column;text-align:center}
+.tv-hero{display:block;width:100%;height:118px;object-fit:cover;object-position:50% 40%;background:var(--tb)}
+.tv-stamp{display:inline-block;margin:8px 14px 0;background:var(--key);color:#14202b;font:800 11.5px Manrope,sans-serif;padding:3px 8px;border-radius:99px}
+.tv-h{font:800 17px Manrope,sans-serif;margin:14px 14px 8px;display:flex;align-items:center;gap:8px}
+.tv-sec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}
+.tv-sec button{aspect-ratio:1;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 11.5px/1.1 Manrope,sans-serif!important;color:#fff;padding:2px}
+.tv-sec button span{font-size:24px;line-height:1}
+.tv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 14px}
+.tv-cat{border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--tp);display:flex;flex-direction:column;text-align:center}
 .tv-cat img{width:100%;aspect-ratio:279/150;object-fit:cover;display:block;background:var(--tl)}
-.tv-cat span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:3px 4px;font:800 12.5px/1.15 Manrope,sans-serif;background:var(--tp)}
-.tv-cat.all{background:var(--tv)}.tv-cat.all b{display:flex;align-items:center;justify-content:center;aspect-ratio:279/150;font-size:28px}.tv-cat.all span{background:var(--tv)}
+.tv-cat span{display:flex;align-items:center;justify-content:center;min-height:30px;padding:2px 3px;font:800 10.5px/1.1 Manrope,sans-serif;background:var(--tp);overflow-wrap:anywhere}
+.tv-cat.all{background:var(--tv)}.tv-cat.all b{display:flex;align-items:center;justify-content:center;aspect-ratio:279/150;font-size:20px}.tv-cat.all span{background:var(--tv)}
 .tv-list{display:flex;flex-direction:column;gap:10px;padding:0 14px}
 .tv-fc{display:flex;gap:12px;border:0;border-radius:16px;background:var(--tp);padding:10px;text-align:left;width:100%}
 .tv-fc img{flex:none;width:88px;aspect-ratio:2/3;border-radius:10px;object-fit:cover;background:var(--tl)}
@@ -450,6 +451,12 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-bd{display:flex;flex-wrap:wrap;gap:5px}
 .tv-bd span{font:800 12.5px/1 Manrope,sans-serif;padding:5px 8px;border-radius:8px;background:var(--tl)}
 .tv-bd .st{background:var(--key);color:#14202b}.tv-bd .pl{background:#1d9e75}.tv-bd .rn{background:#534ab7}.tv-bd .my{background:#d23c6b}
+.tv-osc{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:calc(100% - 28px);margin:12px 14px 0;padding:14px;border:0;border-radius:16px;background:#f2a900;color:#14202b!important;text-align:left}
+.tv-osc span{grid-row:1/3;font-size:34px}.tv-osc b{font:800 18px/1.15 Manrope,sans-serif}.tv-osc small{font-weight:800;font-size:12.5px;color:#5a3d00}
+.tv-chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 6px;scrollbar-width:none}.tv-chips::-webkit-scrollbar{display:none}
+.tv-chips button{flex:none;border:0;border-radius:99px;background:var(--tl);padding:8px 12px;font:800 13px Manrope,sans-serif!important}.tv-chips button[aria-pressed=true]{background:#f2a900;color:#14202b}
+.tv-yr{font:800 26px Manrope,sans-serif;color:#f2a900;margin:16px 14px 6px}
+.tv-bd .aw{background:#f2a900;color:#14202b}
 .tv-note{margin:16px 14px;padding:16px;border-radius:14px;background:var(--tp);color:var(--tm);font-weight:700}
 .tv-q{display:block;width:calc(100% - 28px);margin:6px 14px 12px;min-height:48px;border-radius:14px;border:2px solid var(--tv);background:var(--tp);color:#fff;font:800 17px Manrope,sans-serif;padding:0 14px}
 .tv-foot{display:flex;gap:12px;align-items:center;margin:28px 14px 40px;font-size:12px;color:var(--tm)}
@@ -475,16 +482,83 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-fbt button{min-height:56px;border-radius:14px;border:0;background:#2b2650;color:#fff;font:800 22px Manrope,sans-serif;cursor:pointer}
 .tv-fbt #bw[aria-pressed=true]{background:#d23c6b}.tv-fbt #bd[aria-pressed=true]{background:#1d5fa8}.tv-fbt #bs[aria-pressed=true]{background:#1d9e75}
 .tv-fsrc{font-size:12px;color:#b9b3d6;margin:12px 0 0}
+/* ===== Relax TV v2: червоно-чорний інтерфейс ===== */
+.tv-bar b{font:900 22px Manrope,sans-serif;letter-spacing:-.3px}.tv-bar b i{font-style:italic;color:var(--tv)}
+.tv-dr h2 i{font-style:italic}
+.tv-sq{background:var(--tl)}
+.tv-h{font:900 18px Manrope,sans-serif}
+.tv-h:before{content:"";width:5px;height:20px;border-radius:2px;background:var(--tv);transform:skewX(-14deg);flex:none}
+.tv-h:has([data-back]):before{display:none}
+.tv-h .mo{margin-left:auto;border:0;background:none;color:var(--tv);font:900 20px Manrope,sans-serif!important;width:40px;height:32px}
+.tv-h small{color:var(--tm);font-weight:800;font-size:13px}
+.tv-row{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}.tv-row::-webkit-scrollbar{display:none}
+.tv-pc{flex:none;width:31vw;max-width:150px;border:0;padding:0;background:none;text-align:left;scroll-snap-align:start;position:relative}
+.tv-pc img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--tl)}
+.tv-pc b{display:block;font:800 13px/1.2 Manrope,sans-serif;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tv-pc .rt{position:absolute;top:6px;left:6px;background:var(--tg);color:#111;font:900 12px/1 Manrope,sans-serif;padding:4px 6px;border-radius:7px}
+.tv-pc .mk{position:absolute;top:6px;right:6px;background:var(--tv);color:#fff;font:900 13px/1 Manrope,sans-serif;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.tv-pc .gn{position:absolute;left:6px;bottom:auto;top:calc(150% - 30px)}
+.tv-pc.sm{width:24vw;max-width:110px}
+.tv-top{margin:10px 14px 0;border-radius:18px;background:linear-gradient(160deg,#5a0610,#17161c 60%);padding:12px 0 12px;border:2px solid #e3122b}
+.tv-top .tv-h{margin:0 14px 10px}.tv-top .tv-h:before{display:none}
+.tv-top .tv-h span{font-size:22px}
+.tv-top .tv-pc{width:36vw;max-width:170px}
+.tv-gn{display:inline-block;margin-top:4px;font:800 11px/1 Manrope,sans-serif;padding:4px 6px;border-radius:6px;color:#fff}
+.tv-ban{position:relative;display:block;width:calc(100% - 28px);margin:14px 14px 0;border:0;border-radius:18px;overflow:hidden;padding:0;background:radial-gradient(120% 140% at 0% 0%,#7a0a14,#1a0306 55%,#08080a);text-align:left;min-height:150px}
+.tv-ban .bt{position:relative;z-index:2;padding:16px 16px 14px;max-width:58%}
+.tv-ban .bt small{display:block;color:var(--tg);font:900 11px Manrope,sans-serif;letter-spacing:3px}
+.tv-ban .bt b{display:block;font:900 38px/1 Georgia,'Times New Roman',serif;color:var(--tg);text-shadow:0 2px 0 #6b4a00}
+.tv-ban .bt em{display:inline-block;margin-top:10px;font:900 13px Manrope,sans-serif;font-style:normal;background:var(--tv);color:#fff;border-radius:99px;padding:7px 12px}
+.tv-ban .ps{position:absolute;right:-10px;top:14px;display:flex;gap:6px;transform:rotate(-8deg)}
+.tv-ban .ps img{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:3px solid #111;box-shadow:0 6px 16px #000}
+.tv-ban .tr{position:absolute;right:120px;bottom:-6px;font-size:76px;filter:drop-shadow(0 6px 10px #000);z-index:1}
+.tv-aws{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 2px;scrollbar-width:none}.tv-aws::-webkit-scrollbar{display:none}
+.tv-aw{flex:none;display:flex;align-items:center;gap:8px;min-width:132px;height:58px;padding:0 12px;border-radius:14px;border:2px solid #6b4a00;background:linear-gradient(135deg,#2a1d05,#141210);text-align:left}
+.tv-aw span{font-size:28px}.tv-aw b{font:900 15px/1.05 Manrope,sans-serif}.tv-aw small{display:block;font:800 11px Manrope,sans-serif;color:var(--tm)}
+.tv-aw.red{border-color:#e3122b;background:linear-gradient(135deg,#5a0610,#17161c)}
+.tv-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tv-cat{position:relative;border-radius:12px;border:2px solid #23212a}
+.tv-cat img{aspect-ratio:1/1}
+.tv-cat span{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:14px 3px 5px;background:linear-gradient(transparent,#000d 60%);font:900 11px/1.1 Manrope,sans-serif}
+.tv-cat.all{border-color:var(--tv)}.tv-cat.all b{aspect-ratio:1/1;font-size:26px}.tv-cat.all span{background:none;position:static;padding:0 3px 6px}
+.tv-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}
+.tv-two button{display:flex;align-items:center;gap:10px;height:56px;border:0;border-radius:14px;background:var(--tp);padding:0 12px;font:900 22px Manrope,sans-serif!important}
+.tv-two button b{margin-left:auto;background:var(--tv);border-radius:99px;padding:3px 10px;font:900 14px Manrope,sans-serif}
+.tv-cnt{display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}.tv-cnt::-webkit-scrollbar{display:none}
+.tv-cnt button{flex:none;display:flex;gap:10px;align-items:center;width:72vw;max-width:300px;border:0;border-radius:14px;background:var(--tp);padding:8px;text-align:left}
+.tv-cnt img{width:54px;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
+.tv-cnt b{display:block;font:800 14px/1.2 Manrope,sans-serif}.tv-cnt i{display:block;height:5px;border-radius:3px;background:var(--tl);margin-top:8px;overflow:hidden}.tv-cnt i:after{content:"";display:block;height:100%;width:55%;background:var(--tv)}
+.tv-yrs{display:flex;gap:6px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}.tv-yrs::-webkit-scrollbar{display:none}
+.tv-yrs button{flex:none;border:0;border-radius:10px;background:var(--tl);min-height:40px;padding:0 14px;font:900 14px Manrope,sans-serif!important}
+.tv-yrs button:first-child{background:var(--tv)}
+.tv-arc{margin:0 14px 14px;padding:10px;border-radius:14px;background:var(--tp)}
+.tv-arc h4{margin:0 0 8px;font:900 15px Manrope,sans-serif;color:var(--tg)}
+.tv-fbt{grid-template-columns:repeat(4,1fr)}
+.tv-fbt #bx[aria-pressed=true]{background:#5b5966}
+.tv-fbt #bw[aria-pressed=true]{background:#e3122b}
+.tv-stamp{background:var(--tl);color:var(--tm)}
+.tv-fhd img,.tv-fx,.tv-fw .tv-grp b{background:#2a2831}
+.tv-fbt button{background:#2a2831}
+.tv-fw a{color:var(--tg,#f2b705)}
+.tv-chips button[aria-pressed=true],.tv-bd .aw{background:#f2b705}
+.tv-q{border-color:#e3122b}
+.tv-dr button[aria-current=true]{background:#e3122b}
+.tv-dr{background:#121116}
+.tv-md{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}.tv-md::-webkit-scrollbar{display:none}
+.tv-md button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:62px;height:58px;border:0;border-radius:12px;background:var(--tl);font-size:22px!important}
+.tv-md button i{font:800 10px/1 Manrope,sans-serif;font-style:normal;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-md button[aria-pressed=true]{background:var(--tv)}
+.tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button></div>
+  <div class="tv-bar"><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
 <div class="tv-ov" id="tv-ov"></div>
 <nav class="tv-dr" id="tv-dr" aria-label="Меню Relax TV"><h2>Relax <i>TV</i></h2>
-  <button data-go="home"><span>⌂</span>Головна</button><button data-go="films"><span>🎬</span>Фільми</button><button data-go="soon:Серіали"><span>📺</span>Серіали</button>
-  <button data-go="my"><span>♥</span>Моє</button><button data-go="soon:Під настрій"><span>🪷</span>Під настрій</button><button data-go="films"><span>▦</span>Категорії</button><button data-go="search"><span>🔍</span>Пошук</button>
+  <button data-go="home"><span>⌂</span>Головна</button><button data-go="films"><span>▦</span>Категорії</button><button data-go="awards"><span>🏆</span>Премії та фестивалі</button><button data-go="picks"><span>◈</span>Підбірки</button><button data-go="tonight"><span>🔥</span>Топ на вечір</button>
+  <button data-go="my"><span>♥</span>Мій список</button><button data-go="seen"><span>✓</span>Переглянуте</button><button data-go="cont"><span>▶</span>Продовжити</button><button data-go="arch"><span>🗂</span>Архів добірок</button><button data-go="soon:Серіали"><span>📺</span>Серіали</button><button data-go="search"><span>🔍</span>Пошук</button>
   <hr><button data-go="flats"><span>🏠</span>Квартири</button></nav>
 <div class="tv-fs" id="tv-fs" role="dialog" aria-modal="true" aria-label="Фільм"><div class="tv-fbox" id="tv-fbox"></div></div>
 <script>
@@ -492,15 +566,22 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-let F=null,loaded=false,MY={w:{},s:{},d:{}};
-try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY={d:{},...m}}catch(e){}
+let F=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
+try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY={d:{},x:{},...m}}catch(e){}
+let TOP={d:{}};try{const t=JSON.parse(ls("relax-top")||"null");if(t&&t.d)TOP=t}catch(e){}
+const saveTop=()=>ls("relax-top",JSON.stringify(TOP));
 const saveMy=()=>ls("relax-my",JSON.stringify(MY));
 const tv=$("#tv");
 const HOME=["drama","comedy","melo","ero","thriller","detective","crime","action","adventure","true","history","war","bio","sport","doc","disaster","survival","spy","mafia","court"];
-const PIC=new Set(HOME);
-const NAME={drama:"Драма",comedy:"Комедія",melo:"Мелодрама / Романтика",ero:"Еротика 18+",thriller:"Трилер",detective:"Детектив",crime:"Кримінал",action:"Бойовик",adventure:"Пригоди",true:"На реальних подіях",history:"Історичне",war:"Військове",bio:"Біографічне",sport:"Спортивне",doc:"Документальне",disaster:"Катастрофи",survival:"Виживання",spy:"Шпигуни / Спецслужби",mafia:"Мафія",court:"Судові справи"};
+const AWD=["oscar","cannes","venice","berlin","globe","bafta"],SPEC=["top","boxoffice","books","twist","cult","ua","pl","free","short"];
+const PIC=new Set(["action","adventure","bio","comedy","court","crime","detective","disaster","doc","drama","ero","history","mafia","melo","sport","spy","survival","thriller","true"]);
+const CATS=["drama","comedy","melo","thriller","detective","crime","war","scifi","history","adventure","doc","ero","bio","sport","fantasy","disaster"];
+const AWT={oscar:["🏆","Оскар","за роками"],cannes:["🌴","Канни","лауреати"],bafta:["🎭","BAFTA","переможці"],globe:["🌐","Золотий глобус","найкращі"],venice:["🦁","Венеція","Золотий лев"],berlin:["🐻","Берлін","Золотий ведмідь"]};
+const GC=["#e3122b","#1d6fe0","#0fa36b","#f07c00","#8a3ffc","#d4148a","#00a3b8","#c79a00"];
+const gcol=g=>GC[[...String(g)].reduce((a,c)=>a+c.charCodeAt(0),0)%GC.length];
+const NAME={scifi:"Фантастика",fantasy:"Фентезі",fresh:"Свіжі прем'єри в PL",worth:"Варті уваги",top:"Кіношедеври",gem:"Неочікуване відкриття",drama:"Драма",comedy:"Комедія",melo:"Мелодрама",ero:"Еротика 18+",thriller:"Трилер",detective:"Детектив",crime:"Кримінал",action:"Бойовик",adventure:"Пригоди",true:"Реальні події",history:"Історичне",war:"Військове",bio:"Біографічне",sport:"Спортивне",doc:"Докфільми",disaster:"Катастрофи",survival:"Виживання",spy:"Шпигуни",mafia:"Мафія",court:"Судові справи"};
 const JOIN={melo:["melo","romance"]};
-let view="home",stack=[];
+let view="home",stack=[];const AWF={};
 function show(tab){
   if(tab==="flats"){tv.hidden=true;drawer(false);ls("dom-tab","home");document.querySelectorAll("#tabs0 [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab==="home")));return}
   const on=tab==="tv";tv.hidden=!on;
@@ -511,13 +592,43 @@ function show(tab){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.closest(".tv-tabs"))show(b.dataset.tab)});
 function drawer(on){$("#tv-dr").classList.toggle("on",on);$("#tv-ov").classList.toggle("on",on)}
 $("#tv-mn").onclick=()=>drawer(true);$("#tv-ov").onclick=()=>drawer(false);
-$("#tv-sr").onclick=()=>go("search");
+$("#tv-sr").onclick=()=>go("search");$("#tv-me").onclick=()=>go("my");
 $("#tv-dr").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);if(b.dataset.go==="flats")show("flats");else{stack=[];go(b.dataset.go)}});
 function go(v,back){if(!back&&v!==view)stack.push(view);view=v;render();tv.scrollTop=0;
-  const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top&&!(top==="films"&&b.textContent.includes("Категорії")))))}
+  const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top)))}
 function backBtn(t){return`<div class="tv-h"><button class="tv-sq" data-back aria-label="Назад">←</button>${esc(t)}</div>`}
-function item(k){return(F&&F.items[k])||MY.w[k]||MY.s[k]||MY.d[k]||null}
-function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w}}
+function item(k){return(F&&F.items[k])||MY.w[k]||MY.s[k]||MY.d[k]||MY.x[k]||null}
+function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,v:x.v,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w,aw:x.aw}}
+const st=k=>MY.s[k]?"✓":MY.d[k]?"▶":MY.w[k]?"♥":MY.x[k]?"✕":"";
+/* ---- Топ на вечір: 5 різних жанрів щодня, без повторів ---- */
+const dayKey=()=>{try{return new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})}catch(e){return new Date().toISOString().slice(0,10)}};
+function wsc(x){const r=x.r||x.tm||0,v=x.v||0,m=20000,c=6.8;let s=v?v/(v+m)*r+m/(v+m)*c:r*.92;
+  if(x.aw)s+=.35;const w=x.w||{};if((w.s&&w.s.length)||(w.f&&w.f.length))s+=.45;else if(w.r&&w.r.length)s+=.1;else s-=.7;return s}
+function rnd(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+let MOOD="";
+function pick5(mood){const day=dayKey();if(!F)return[];
+  const used=new Set(Object.values(TOP.d).flat()),ero=new Set(idsOf("ero")),only=mood?new Set(idsOf(mood)):null;
+  const r=rnd(day+mood+((TOP.d[day]||[]).length)),pool=Object.keys(F.items).filter(k=>{const x=F.items[k];return x.k==="m"&&x.p&&!used.has(k)&&!st(k)&&(mood==="ero"||!ero.has(k))&&(!only||only.has(k))})
+    .map(k=>[k,wsc(F.items[k])+r()*.8]).sort((a,b)=>b[1]-a[1]).slice(0,60);
+  const out=[],gs=new Set(),ds=new Set();
+  for(const pass of[2,1,0])for(const[k]of pool){if(out.length>=5)break;if(out.includes(k))continue;const x=F.items[k],g=mood?"":(x.g||[])[0]||"",d=String(x.y).slice(0,3);
+    if(pass>=1&&g&&gs.has(g))continue;if(pass>=2&&ds.has(d))continue;out.push(k);gs.add(g);ds.add(d)}
+  if(out.length){TOP.d[day]=[...(TOP.d[day]||[]),...out];TOP.c={[day]:{...((TOP.c||{})[day]||{}),[mood]:out}};saveTop()}return out}
+function topToday(){const day=dayKey(),c=((TOP.c||{})[day]||{})[MOOD];if(c)return c;
+  if(!MOOD&&TOP.d[day]&&!(TOP.c||{})[day]){TOP.c={[day]:{"":TOP.d[day].slice(-5)}};saveTop();return TOP.c[day][""]}
+  return pick5(MOOD)}
+function waiting(){const cur=new Set(topToday());return[...new Set(Object.keys(TOP.d).sort().reverse().flatMap(d=>[...TOP.d[d]].reverse()))].filter(k=>!cur.has(k)&&!st(k)&&item(k))}
+const MOODS=["drama","comedy","melo","thriller","detective","crime","action","adventure","scifi","history","war","true","doc","fantasy"];
+const EMO={drama:"🎭",comedy:"😂",melo:"💔",thriller:"😱",detective:"🔍",crime:"🕶",action:"💥",adventure:"🧭",scifi:"🚀",history:"🏛",war:"🎖",true:"📜",doc:"🌍",fantasy:"🐉"};
+function moods(){return`<div class="tv-md"><button data-md="" aria-pressed="${!MOOD}">✦<i>Мікс</i></button>${MOODS.filter(id=>idsOf(id).length).map(id=>`<button data-md="${id}" aria-pressed="${MOOD===id}">${EMO[id]}<i>${esc(titleOf(id))}</i></button>`).join("")}</div>`}
+function pc(k,cls){const x=item(k);if(!x)return"";const m=st(k),r=x.r||x.tm,g=(x.g||[])[0];
+  return`<button class="tv-pc ${cls||""}" data-k="${esc(k)}"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${r?`<span class="rt">★ ${r.toFixed(1)}</span>`:""}${m?`<span class="mk">${m}</span>`:""}<b>${esc(x.u||x.o)}</b>${g&&cls!=="sm"?`<span class="tv-gn" style="background:${gcol(g)}">${esc(g)}</span>`:""}</button>`}
+function row(ks,cls){return`<div class="tv-row">${ks.map(k=>pc(k,cls)).join("")}</div>`}
+const worth=()=>F?Object.keys(F.items).filter(k=>F.items[k].aw&&+F.items[k].y>=new Date().getFullYear()-12).sort((a,b)=>wsc(F.items[b])-wsc(F.items[a])):[];
+function pickIds(id){return id==="worth"?worth():idsOf(id)}
+const PICKS=[["fresh","🆕"],["worth","🏅"],["top","💎"],["gem","✨"]];
+const YRS=[["2020","2020+"],["2010","2010-ті"],["2000","2000-ті"],["1990","1990-ті"],["1980","1980-ті"],["1970","1970-ті"],["1960","1960-ті"],["1950","1950-ті"],["old","Раніше"]];
+function byYear(a){return F?Object.keys(F.items).filter(k=>{const y=+F.items[k].y;return a==="old"?y<1950:a==="2020"?y>=2020:y>=+a&&y<+a+10}).sort((p,q)=>wsc(F.items[q])-wsc(F.items[p])):[]}
 const shelfOf=id=>F&&F.shelves.find(s=>s.id===id);
 function idsOf(id){const ids=(JOIN[id]||[id]).flatMap(i=>(shelfOf(i)||{}).ids||[]);return[...new Set(ids)]}
 function titleOf(id){return NAME[id]||(shelfOf(id)||{}).t||""}
@@ -525,27 +636,58 @@ function picOf(id){if(PIC.has(id))return"tv/"+id+".jpg";const k=idsOf(id)[0];ret
 function cat(id){return`<button class="tv-cat" data-cat="${esc(id)}"><img src="${esc(picOf(id))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(titleOf(id))}</span></button>`}
 const dur=x=>x.k==="t"?(x.n?x.n+" сез.":""):(x.rt?Math.floor(x.rt/60)+" год "+x.rt%60+" хв":"");
 function where1(w){if(!w)return"";if(w.f&&w.f.length)return`<span class="pl">▶ ${esc(w.f[0])}</span>`;if(w.s&&w.s.length)return`<span class="pl">▶ ${esc(w.s[0])}</span>`;if(w.r&&w.r.length)return`<span class="rn">₿ оренда</span>`;if(w.b&&w.b.length)return`<span class="rn">купити</span>`;return""}
-function card(k){const x=item(k);if(!x)return"";const mk=MY.s[k]?"✓":MY.d[k]?"▶":MY.w[k]?"♥":"";
+function oscY(){const ys=idsOf("oscar").flatMap(k=>(((item(k)||{}).aw||{}).oscar||[]).map(w=>w[0]));return ys.length?Math.max(...ys)+" → "+Math.min(...ys):""}
+function card(k,aw){const x=item(k);const wins=aw&&x?(((x.aw||{})[aw])||[]):[];if(!x)return"";const mk=st(k);
   return`<button class="tv-fc" data-k="${esc(k)}"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><div><b>${esc(x.u||x.o)}</b><small>${[x.y,dur(x)].filter(Boolean).map(esc).join(" · ")}</small>
-  <div class="tv-bd">${x.r?`<span class="st">★ ${x.r.toFixed(1)}</span>`:x.tm?`<span class="st">★ ${x.tm.toFixed(1)}</span>`:""}${where1(x.w)}${mk?`<span class="my">${mk}</span>`:""}</div>${x.ov?`<p>${esc(x.ov)}</p>`:""}</div></button>`}
+  <div class="tv-bd">${x.r?`<span class="st">★ ${x.r.toFixed(1)}</span>`:x.tm?`<span class="st">★ ${x.tm.toFixed(1)}</span>`:""}${where1(x.w)}${mk?`<span class="my">${mk}</span>`:""}${wins.map(w=>`<span class="aw">🏆 ${esc(w[1])} ${w[0]}</span>`).join("")}</div>${x.ov?`<p>${esc(x.ov)}</p>`:""}</div></button>`}
 function render(){let h="";const[v,arg]=view.split(":");
   if(v==="home"){
-    h=`<img class="tv-hero" src="tv/hero.jpg" alt="Relax TV — твій кінопростір для відпочинку">${F?`<span class="tv-stamp">Оновлено ${esc(F.updated)}</span>`:""}
-    <div class="tv-h">Основні розділи</div><div class="tv-sec">
-    <button data-go="films" style="background:#5b3fd6"><span>🎬</span>Фільми</button><button data-go="soon:Серіали" style="background:#1d5fa8"><span>📺</span>Серіали</button>
-    <button data-go="my" style="background:#d23c6b"><span>♥</span>Моє</button><button data-go="soon:Під настрій" style="background:#d97a00"><span>🪷</span>Під настрій</button></div>
-    <div class="tv-h">Категорії</div>`;
-    h+=F?`<div class="tv-grid">${HOME.filter(id=>idsOf(id).length).map(cat).join("")}<button class="tv-cat all" data-go="films"><b>▦</b><span>Усі категорії</span></button></div>`:`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`;
+    if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
+    const top=topToday(),wt=waiting(),osc=idsOf("oscar");
+    h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="tonight" aria-label="Усі">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
+    if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
+    if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
+    h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
+    h+=`<div class="tv-h">Категорії<button class="mo" data-go="films" aria-label="Усі категорії">›</button></div><div class="tv-grid">${CATS.filter(id=>idsOf(id).length).map(cat).join("")}</div>`;
+    const cont=Object.keys(MY.d).reverse();
+    if(cont.length)h+=`<div class="tv-h">Продовжити перегляд</div><div class="tv-cnt">${cont.map(k=>{const x=item(k);return x?`<button data-k="${esc(k)}"><img src="${esc(x.p)}" alt=""><div><b>${esc(x.u||x.o)}</b><i></i></div></button>`:""}).join("")}</div>`;
+    h+=`<div class="tv-two"><button data-go="my">♥<b>${Object.keys(MY.w).length}</b></button><button data-go="seen">✓<b>${Object.keys(MY.s).length}</b></button></div>`;
+    for(const[id,e]of PICKS){const ks=pickIds(id).filter(k=>!MY.s[k]&&!MY.x[k]);if(ks.length)h+=`<div class="tv-h">${e} ${esc(NAME[id])}<button class="mo" data-cat="${id}" aria-label="Усі">›</button></div>`+row(ks.slice(0,15),"sm")}
+    h+=`<div class="tv-h">Кіно за роками</div><div class="tv-yrs">${YRS.map(([a,t])=>`<button data-go="yr:${a}">${t}</button>`).join("")}</div>`;
+    h+=`<span class="tv-stamp">Оновлено ${esc(F.updated)}</span>`;}
+  }else if(v==="tonight"){
+    const top=topToday(),wt=waiting();
+    h=backBtn("🔥 Топ на вечір")+moods()+`<div class="tv-list">${top.map(k=>card(k)).join("")}</div><button class="tv-more" data-more>↻ Ще 5</button>`+(wt.length?`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small></div><div class="tv-list">${wt.map(k=>card(k)).join("")}</div>`:"");
+  }else if(v==="arch"){
+    const days=Object.keys(TOP.d).sort().reverse();
+    h=backBtn("🗂 Архів добірок")+`<p class="tv-note" style="margin-top:0">📱 Лише на цьому пристрої</p>`+(days.length?days.map(d=>`<div class="tv-arc"><h4>${d.split("-").reverse().join(".")}</h4>${row(TOP.d[d],"sm")}</div>`).join(""):`<p class="tv-note">Поки порожньо</p>`);
+  }else if(v==="awards"){
+    h=backBtn("🏆 Премії та фестивалі")+`<div class="tv-aws" style="flex-wrap:wrap">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
+  }else if(v==="picks"){
+    h=backBtn("◈ Підбірки");for(const[id,e]of PICKS){const ks=pickIds(id);if(ks.length)h+=`<div class="tv-h">${e} ${esc(NAME[id])}<button class="mo" data-cat="${id}" aria-label="Усі">›</button></div>`+row(ks.slice(0,15),"sm")}
+    h+=`<div class="tv-grid" style="margin-top:12px">${SPEC.filter(id=>id!=="top"&&idsOf(id).length).map(cat).join("")}</div>`;
+  }else if(v==="yr"){
+    const ks=byYear(arg),t=(YRS.find(y=>y[0]===arg)||[,""])[1];
+    h=backBtn(t+" · "+ks.length)+`<div class="tv-list">${ks.map(k=>card(k)).join("")}</div>`;
+  }else if(v==="seen"||v==="cont"){
+    const o=v==="seen"?MY.s:MY.d,ks=Object.keys(o).reverse();
+    h=backBtn(v==="seen"?"✓ Переглянуте":"▶ Продовжити")+(ks.length?`<div class="tv-list">${ks.map(card).join("")}</div>`:`<p class="tv-note">Поки порожньо</p>`);
   }else if(v==="films"){
     h=backBtn("Усі категорії фільмів");
-    const all=F?[...HOME,...F.shelves.map(s=>s.id).filter(id=>!HOME.includes(id)&&id!=="romance")].filter(id=>idsOf(id).length):[];
+    const all=F?[...AWD,...SPEC,...HOME,...F.shelves.map(s=>s.id).filter(id=>![...AWD,...SPEC,...HOME].includes(id)&&id!=="romance")].filter(id=>idsOf(id).length):[];
     h+=all.length?`<div class="tv-grid">${all.map(cat).join("")}</div>`:`<p class="tv-note">Категорії ще не завантажились.</p>`;
   }else if(v==="cat"){
-    const ids=idsOf(arg);h=backBtn(titleOf(arg)+" · "+ids.length)+`<div class="tv-list">${ids.map(card).join("")}</div>`;
+    const sh=shelfOf(arg),ids=idsOf(arg);
+    if(sh&&sh.aw){const labs=[...new Set(ids.flatMap(k=>((item(k)||{}).aw||{})[arg]||[]).map(w=>w[1]))];const f=AWF[arg]||"";
+      const rows=ids.flatMap(k=>(((item(k)||{}).aw||{})[arg]||[]).filter(w=>!f||w[1]===f).map(w=>[w[0],k])).sort((a,b)=>b[0]-a[0]);
+      const by={};rows.forEach(([y,k])=>{(by[y]=by[y]||[]);if(!by[y].includes(k))by[y].push(k)});
+      h=backBtn(titleOf(arg))+(labs.length>1?`<div class="tv-chips"><button data-awf="" aria-pressed="${!f}">Усі</button>${labs.map(l=>`<button data-awf="${esc(l)}" aria-pressed="${f===l}">${esc(l)}</button>`).join("")}</div>`:"")
+       +Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="tv-yr">${y}</div><div class="tv-list">${by[y].map(k=>card(k,arg)).join("")}</div>`).join("");
+    }else{const ks=arg==="worth"?worth():ids;h=backBtn(titleOf(arg)+" · "+ks.length)+`<div class="tv-list">${ks.map(k=>card(k)).join("")}</div>`}
   }else if(v==="my"){
-    h=backBtn("Моє");
+    h=backBtn("♥ Мій список");
     const part=(t,o)=>{const ks=Object.keys(o).reverse();return`<div class="tv-h">${t} <small style="color:var(--tm)">${ks.length}</small></div>`+(ks.length?`<div class="tv-list">${ks.map(card).join("")}</div>`:`<p class="tv-note">Поки порожньо</p>`)};
-    h+=part("♥ Хочу подивитися",MY.w)+part("▶ Дивлюся",MY.d)+part("✓ Переглянуто",MY.s);
+    h+=part("♥ Хочу подивитися",MY.w)+part("▶ Дивлюся",MY.d)+part("✓ Переглянуто",MY.s)+part("✕ Не пропонувати",MY.x);
   }else if(v==="search"){
     h=backBtn("Пошук")+`<input class="tv-q" id="tv-q" type="search" placeholder="Назва фільму" autocomplete="off"><div class="tv-list" id="tv-res"></div>`;
   }else if(v==="soon"){
@@ -568,18 +710,22 @@ function open(k){const x=item(k);if(!x)return;cur=k;
   <div class="tv-fhd"><img src="${esc(x.p)}" alt="" onerror="this.style.visibility='hidden'"><div><h3>${esc(x.u||x.o)}</h3>${x.u&&x.u!==x.o?`<p class="tv-uk">${esc(x.o)}</p>`:""}
   <p class="tv-meta">${[x.y,x.k==="t"?"серіал":"фільм",dur(x),(x.g||[]).join(", ")].filter(Boolean).map(esc).join(" · ")}</p>
   <div class="tv-bd">${x.r?`<span class="st">★ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
+  ${x.aw?`<div class="tv-bd" style="margin-top:12px">${Object.values(x.aw).flat().map(w=>`<span class="aw">🏆 ${esc(w[1])} · ${w[0]}</span>`).join("")}</div>`:""}
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
   <div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
-  <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button></div>
+  <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
   $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
 }
 function close(){$("#tv-fs").classList.remove("on");cur=""}
-function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
-  const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
-$("#tvbody").addEventListener("click",e=>{const t=e.target.closest("[data-k]"),c=e.target.closest("[data-cat]"),g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
+function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s","x"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
+  const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s","x"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
+$("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]");if(md){MOOD=md.dataset.md;const y=tv.scrollTop;render();tv.scrollTop=y;return}
+  if(e.target.closest("[data-more]")){pick5(MOOD);const y=tv.scrollTop;render();tv.scrollTop=y;return}
+  const af=e.target.closest("[data-awf]");if(af){AWF[view.split(":")[1]]=af.dataset.awf;const y=tv.scrollTop;render();tv.scrollTop=y;return}
+  const t=e.target.closest("[data-k]"),c=e.target.closest("[data-cat]"),g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
   if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
-$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s")});
+$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#tv-fs").classList.contains("on"))close();else drawer(false)}});
 show(ls("dom-tab")==="tv"?"tv":"home");
 }
