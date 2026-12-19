@@ -74,29 +74,37 @@ def channel(url):
 
 
 def match(tmdb, base, year, lang):
+    """Рік у назві відео — шукаємо з ним (±1). Року немає — беремо лише однозначний збіг назви:
+    два різні фільми з такою назвою (ремейк) → пропускаємо. Новинки цього/минулого року на YouTube безкоштовно не бувають."""
     if len(base) < 2:
         return None
-    best, bs = None, 0.0
+    this_year = __import__('datetime').date.today().year
     for y in ([year, None] if year else [None]):
         p = {'query': base, 'language': lang, 'include_adult': 'false'}
         if y:
             p['year'] = y
-        for x in ((tmdb('/search/movie', **p) or {}).get('results') or [])[:8]:
+        good = []
+        for x in ((tmdb('/search/movie', **p) or {}).get('results') or [])[:10]:
             ty = int((x.get('release_date') or '0000')[:4] or 0)
             if year and ty and abs(ty - year) > 1:
                 continue
-            s = max(SequenceMatcher(None, norm(base), norm(x.get('title'))).ratio(),
-                    SequenceMatcher(None, norm(base), norm(x.get('original_title'))).ratio())
-            if s > bs:
-                best, bs = x, s
-        if best and bs >= 0.78:
-            return best['id']
+            if not year and (not ty or ty >= this_year - 1):
+                continue
+            sc = max(SequenceMatcher(None, norm(base), norm(x.get('title'))).ratio(),
+                     SequenceMatcher(None, norm(base), norm(x.get('original_title'))).ratio())
+            if sc >= (0.78 if year else 0.92):
+                good.append((sc, x['id']))
+        if good:
+            if not year and len({i for _, i in good}) > 1:
+                return None
+            return max(good)[1]
     return None
 
 
 def collect(tmdb, cache, log):
     """→ {tmdb_id: {'yt': [videoId, ...за частинами], 'yl': 'ru'}}, кожен фільм — одна мова (перший канал списку)."""
-    yc = cache.setdefault('yt', {})
+    cache.pop('yt', None)               # старі відповідності (до перевірки року) — перерахувати
+    yc = cache.setdefault('yt2', {})
     found, stat = {}, []
     for url, lang, tl in CHANNELS:
         name = url.split('/')[-2]

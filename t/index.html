@@ -39,13 +39,13 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var code=ls("relax-scr-tv");
 if(!/^\d{6}$/.test(code||"")){code=String(100000+Math.floor(Math.random()*900000));ls("relax-scr-tv",code)}
 $("cd").textContent=code.slice(0,3)+" "+code.slice(3);
-var DOC=FB+"/fam/relaxtvscreen0"+code+"/likes/anna?key="+KEY;
+var BASE=FB+"/fam/relaxtvscreen0"+code+"/likes/",DOC=BASE+"anna?key="+KEY;
 var last=+(ls("relax-tv-last")||0),playing=false,player=null,cur=null,apiReady=false,apiWait=[];
 
 function tag(f){return f&&(f.stringValue!==undefined?f.stringValue:f.integerValue!==undefined?+f.integerValue:null)}
-function ack(t,err){var a={t:{integerValue:String(t)}};if(err)a.e={stringValue:err};
-  fetch(DOC+"&updateMask.fieldPaths=tv.a",{method:"PATCH",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({fields:{tv:{mapValue:{fields:{a:{mapValue:{fields:a}}}}}}})}).catch(function(){})}
+function ack(t,err){var v="a|"+t+"|"+encodeURIComponent(err||"");
+  fetch(BASE+"serhii?key="+KEY+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({fields:{ids:{arrayValue:{values:[{stringValue:v}]}},ts:{integerValue:String(Date.now())}}})}).catch(function(){})}
 function fs(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
   if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{var p=f.call(d);if(p&&p.catch)p.catch(function(){})}catch(e){}}}
 function exitFs(){var f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&(document.fullscreenElement||document.webkitFullscreenElement)){try{f.call(document)}catch(e){}}}
@@ -74,9 +74,9 @@ function poll(){fetch(DOC,{cache:"no-store"}).then(function(r){
     if(r.status===404){$("st").textContent="✅ Зв'язок є · чекаю фільм";return null}
     if(!r.ok){$("st").textContent="❌ База не відповідає ("+r.status+")";return null}
     return r.json()}).then(function(j){if(!j)return;$("st").textContent="✅ Зв'язок є · чекаю фільм";
-    var tv=(((j.fields||{}).tv||{}).mapValue||{}).fields||{},p=(tv.p&&tv.p.mapValue&&tv.p.mapValue.fields)||null;if(!p)return;
-    var t=tag(p.t)||0,v=((p.v&&p.v.arrayValue&&p.v.arrayValue.values)||[]).map(function(x){return x.stringValue}).filter(Boolean);
-    if(t>last&&v.length&&t>Date.now()-5*60*1000){last=t;ls("relax-tv-last",String(t));play({t:t,v:v,n:tag(p.n)||""})}
+    var v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(function(o){return o.stringValue})[0]||"",pp=v.split("|");
+    if(pp[0]!=="p")return;var t=+pp[1]||0,ids=(pp[2]||"").split(",").filter(Boolean),n="";try{n=decodeURIComponent(pp[3]||"")}catch(e){}
+    if(t>last&&ids.length&&t>Date.now()-5*60*1000){last=t;ls("relax-tv-last",String(t));play({t:t,v:ids,n:n})}
   }).catch(function(){$("st").textContent="❌ Немає інтернету"})
   .then(function(){setTimeout(poll,playing?12000:2500)})}
 poll();

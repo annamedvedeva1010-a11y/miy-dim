@@ -859,14 +859,15 @@ function refilter(){applyF();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.c
 const fstr=v=>({stringValue:String(v)});
 async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!x.yt||!b)return;const c=scr();
   if(!c){close();go("svc");return}
-  const t=Date.now(),url=`${TFB}/fam/${SCRP}${c}/likes/anna?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
-  try{const r=await fetch(url+"&updateMask.fieldPaths=tv.p",{method:"PATCH",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({fields:{tv:{mapValue:{fields:{p:{mapValue:{fields:{v:{arrayValue:{values:x.yt.map(fstr)}},t:{integerValue:String(t)},n:fstr(x.u||x.o)}}}}}}}})});
-    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось — ще раз";return}
+  /* команда — у тому ж форматі, що й ♥ квартир (ids + ts): телефон пише .../likes/anna, телевізор відповідає в .../likes/serhii */
+  const t=Date.now(),base=`${TFB}/fam/${SCRP}${c}/likes/`,q=`?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
+  try{const r=await fetch(base+"anna"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({fields:{ids:{arrayValue:{values:[fstr("p|"+t+"|"+x.yt.join(",")+"|"+encodeURIComponent(x.u||x.o||""))]}},ts:{integerValue:String(t)}}})});
+    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось"+(typeof e==="number"?" ("+e+")":"")+" — ще раз";return}
   b.textContent="Чекаю телевізор…";
   for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,1500));
-    try{const j=await (await fetch(url,{cache:"no-store"})).json(),f=(((j.fields||{}).tv||{}).mapValue||{}).fields||{},a=(f.a&&f.a.mapValue&&f.a.mapValue.fields)||{};
-      if(+((a.t||{}).integerValue||0)===t){const err=(a.e||{}).stringValue;if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent=err?"⚠ "+err:"▶ Іде на телевізорі"}
+    try{const j=await (await fetch(base+"serhii"+q,{cache:"no-store"})).json(),v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(o=>o.stringValue)[0]||"",pp=v.split("|");
+      if(pp[0]==="a"&&+pp[1]===t){const err=decodeURIComponent(pp[2]||"");if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent=err?"⚠ "+err:"▶ Іде на телевізорі"}
         if(!err){["w","d","s","x"].forEach(l=>delete MY[l][k]);MY.d[k]=snap(x);saveMy()}return}}catch(e){}}
   if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent="📺 Телевізор не відповідає — відкрий на ТБ закладку Relax TV"}}
 $("#tv-fs").addEventListener("click",e=>{if(e.target.closest("#b-tv")){sendTV(cur);return}if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
