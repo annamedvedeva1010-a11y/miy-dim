@@ -440,9 +440,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 #tv button{font:inherit;color:inherit;cursor:pointer}
 .tv-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:var(--tb)}
 .tv-sq{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--tl);font-size:22px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center}
-.tv-bar b{flex:1;font:800 20px Manrope,sans-serif}
-.tv-bar b{min-width:0;white-space:nowrap;overflow:hidden}
-@media (max-width:520px){.tv-bar{gap:7px;padding-left:10px;padding-right:10px}.tv-sq{width:40px;height:40px;font-size:19px!important}.tv-bar b{font-size:17px}}.tv-bar b i{font-style:normal;color:var(--tv)}
+.tv-bar b{flex:1;font:800 20px Manrope,sans-serif}.tv-bar b i{font-style:normal;color:var(--tv)}
 .tv-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none}.tv-ov.on{display:block}
 .tv-dr{position:fixed;top:0;bottom:0;left:0;z-index:71;width:min(78vw,300px);background:var(--tp);padding:max(16px,env(safe-area-inset-top)) 12px 20px;transform:translateX(-102%);transition:transform .25s ease;overflow-y:auto;color:#fff}
 .tv-dr.on{transform:none}
@@ -578,63 +576,11 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
 .tv-svc button{min-height:64px;border:0;border-radius:14px;background:var(--tl);font:900 13px/1.15 Manrope,sans-serif!important;padding:4px;overflow-wrap:anywhere}
 .tv-svc button[aria-pressed=true]{background:#0fa36b}
-.tv-svc.ln{grid-template-columns:repeat(4,1fr)}.tv-svc.ln button{font-size:15px!important}
-.tv-svc.one{grid-template-columns:1fr}
-.tv-pair{display:flex;gap:8px;padding:0 14px}.tv-pair input{flex:1;min-width:0;min-height:56px;border-radius:14px;border:0;background:#2b2650;color:#fff;font:900 24px Manrope,sans-serif;letter-spacing:4px;text-align:center}
-.tv-pair button{min-height:56px;border:0;border-radius:14px;background:#e3122b;color:#fff;font:900 15px Manrope,sans-serif;padding:0 16px}
-.tv-play{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
-.tv-play button{min-height:60px;border:0;border-radius:14px;background:#e3122b;color:#fff;font:900 19px Manrope,sans-serif;cursor:pointer}
-.tv-play a{display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 16px;border-radius:14px;background:#2b2650;color:#fff;font:800 15px Manrope,sans-serif;text-decoration:none}
-.tv-play small{grid-column:1/3;color:#b9b3d6;font-size:13px}
-#tvp{position:fixed;inset:0;z-index:9999;background:#000;display:none}#tvp.on{display:block}#tvp #tvp-yt,#tvp iframe{width:100%;height:100%;border:0}
-#tvp{overflow:hidden}#tvp.zoom iframe{transform:scale(1.34);transform-origin:50% 50%}
-#tvp-z{position:absolute;top:18px;right:18px;z-index:2;border:0;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font:900 24px Manrope,sans-serif;padding:10px 22px;cursor:pointer}
-#tvp-x,#tvp-z{background:rgba(255,255,255,.16)!important}#tvp-x:focus,#tvp-z:focus,#tvp-x:hover,#tvp-z:hover{outline:5px solid #fff;outline-offset:2px}
-#tvp-x{position:absolute;top:18px;left:18px;z-index:2;border:0;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font:900 26px Manrope,sans-serif;padding:10px 22px;cursor:pointer}
-/* ---- режим телевізора: чіткі постери, великі шрифти, нічого не розтягується ---- */
-#tv.tvm{font-size:22px}
-#tv.tvm>*{max-width:1760px;margin-left:auto;margin-right:auto}
-#tv.tvm .tv-h{font-size:28px;margin:26px 24px 12px}#tv.tvm .tv-h small{font-size:20px}
-#tv.tvm .tv-row{gap:18px;padding:6px 24px 10px;overflow-x:auto}
-#tv.tvm .tv-pc,#tv.tvm .tv-pc.sm{width:200px;max-width:none}
-#tv.tvm .tv-top .tv-pc{width:250px;max-width:none}
-#tv.tvm .tv-pc b{font-size:19px}#tv.tvm .tv-pc .rt{font-size:17px;padding:5px 8px}
-#tv.tvm .tv-pc:hover img,#tv.tvm .tv-pc:focus img{outline:5px solid #fff;outline-offset:3px}
-#tv.tvm .tv-top{margin:16px 24px 0;padding:18px 0}
-#tv.tvm .tv-md button{min-width:96px;min-height:84px;font-size:30px}#tv.tvm .tv-md{gap:10px;padding-bottom:12px}
-#tv.tvm .tv-md button{width:auto;padding:8px 16px}
-#tv.tvm .tv-md button i{font-size:17px;max-width:none;overflow:visible}
-#tv.tvm .tv-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:12px;padding:0 24px}
-#tv.tvm .tv-cat span{font-size:16px;min-height:40px}
-#tv.tvm .tv-cat:hover,#tv.tvm .tv-cat:focus{outline:5px solid #fff;outline-offset:2px}
-#tv.tvm .tv-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 22px;padding:0 24px}
-#tv.tvm .tv-fc{flex-direction:column;gap:10px;padding:0;background:none;border-radius:14px}
-#tv.tvm .tv-fc img{width:100%;border-radius:14px}
-#tv.tvm .tv-fc:hover img,#tv.tvm .tv-fc:focus img{outline:6px solid #fff;outline-offset:3px}
-#tv.tvm .tv-fc b{font-size:22px;line-height:1.2}#tv.tvm .tv-fc small{font-size:17px;margin:4px 0 6px}
-#tv.tvm .tv-fc p{display:none}#tv.tvm .tv-fc .tv-bd{font-size:16px}
-#tv.tvm .tv-svc{grid-template-columns:repeat(6,1fr);padding:0 24px}#tv.tvm .tv-svc button{font-size:18px!important;min-height:80px}
-#tv.tvm .tv-more{font-size:22px!important;min-height:60px;padding:0 34px}
-.tv-fs.tvm{align-items:center}
-.tv-fs.tvm .tv-fbox{max-width:1200px;border-radius:24px;padding:30px 36px;font-size:22px;max-height:92vh}
-.tv-fs.tvm .tv-fhd{grid-template-columns:260px minmax(0,1fr);gap:30px}.tv-fs.tvm .tv-fhd img{width:260px}
-.tv-fs.tvm .tv-fhd h3{font-size:44px}.tv-fs.tvm .tv-fhd .tv-uk,.tv-fs.tvm .tv-fhd .tv-meta{font-size:22px}
-.tv-fs.tvm .tv-fov{font-size:22px;line-height:1.5}
-.tv-fs.tvm .tv-play button{min-height:84px;font-size:30px}.tv-fs.tvm .tv-play a{min-height:84px;font-size:22px}.tv-fs.tvm .tv-play small{font-size:18px}
-.tv-fs.tvm .tv-fw h4{font-size:24px}.tv-fs.tvm .tv-fw .tv-grp,.tv-fs.tvm .tv-fw .tv-grp b{font-size:19px}
-.tv-fs.tvm .tv-fbt button{min-height:76px;font-size:30px}
-.tv-fs.tvm button:hover,.tv-fs.tvm button:focus{outline:5px solid #fff;outline-offset:2px}
-.tv-fs.tvm .tv-fx{width:64px;height:64px;font-size:28px}
-#tv.tvm .tv-bar{padding:16px 24px;gap:14px}#tv.tvm .tv-bar b{font-size:40px}
-#tv.tvm .tv-sq{width:68px;height:68px;font-size:30px!important;border-radius:16px}
-#tv.tvm .tv-chips button,#tv.tvm .tv-yrs button{font-size:20px!important;min-height:56px;padding:0 20px}
-#tv.tvm .tv-bd span,.tv-fs.tvm .tv-bd span{font-size:19px;padding:6px 12px;border-radius:9px}
-#tv.tvm .tv-note{font-size:22px}
 .tv-more.alt{background:var(--tl);margin-top:10px}
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
+  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
@@ -649,37 +595,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-let F=null,FALL=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
-/* ---- Тільки безкоштовні + мови (на кожному телефоні свої) ---- */
-let LANGS=new Set(["ua","ru","en"]);try{const a=JSON.parse(ls("relax-lang")||"null");if(Array.isArray(a)&&a.length)LANGS=new Set(a)}catch(e){}
-let FREE=ls("relax-free")!=="0";
-const PROV_URL={"TVP":"https://vod.tvp.pl/szukaj?query=","Plex":"https://watch.plex.tv/search?q="};
-const PROV_SITE={"Rakuten TV":"rakuten.tv","Filmzie":"filmzie.com","Bloodstream":"bloodstream.tv","Artiflix":"artiflix.com","Cultpix":"cultpix.com","Arte":"arte.tv","Crunchyroll":"crunchyroll.com","FOUND TV":"found.tv"};
-/* «Дивитися» веде прямо на сервіс (пошук фільму там), ніколи на TMDB — там сам вмикається трейлер */
-const provOf=x=>{const fs=(x&&x.w&&x.w.f)||[];return["TVP","Plex","Rakuten TV","Filmzie"].find(p=>fs.includes(p))||fs[0]||""};
-function watchUrl(x){const n=provOf(x);if(!n)return"";const t=x.o||x.u||"";if(PROV_URL[n]&&/^[\u0000-\u024F]+$/.test(t))return PROV_URL[n]+encodeURIComponent(t);
-  return"https://www.google.com/search?q="+encodeURIComponent(`${x.u||t} ${x.y||""} ${n} oglądaj online`+(PROV_SITE[n]?` site:${PROV_SITE[n]}`:""))}
-const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
-const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
-let SD=ls("relax-sd")==="1";
-const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x))&&(SD||!(x.yt&&x.hd===0));
-/* Більше вибору: безкоштовні в Польщі фільми з усього каталогу (cat/free.json) розкладаються по категоріях */
-const GSH={18:"drama",35:"comedy",10749:"melo",53:"thriller",80:"crime",28:"action",12:"adventure",27:"horror",878:"scifi",14:"fantasy",36:"history",10752:"war",99:"doc",10402:"music",37:"western",9648:"detective"};
-async function addFree(){if(!FALL||FALL._free)return;FALL._free=1;try{const ix=await catIdx();const r=await fetch("cat/free.json");if(!r.ok)return;const rows=await r.json();
-  const img=TVM?"https://image.tmdb.org/t/p/w500":((ix&&ix.img)||"https://image.tmdb.org/t/p/w342"),sh={};(FALL.shelves||[]).forEach(z=>sh[z.id]=z);let n=0;
-  for(const x of rows){if(FALL.items[x.k])continue;const ids=(x.g||[]).filter(i=>typeof i==="number");x.p=x.p&&!x.p.startsWith("http")?img+x.p:x.p;
-    x.g=ids.map(i=>(ix&&ix.genres[i])||"").filter(Boolean);if(!x.u)x.u=x.o;x.m=1;FALL.items[x.k]=x;n++;
-    for(const i of ids){const id=GSH[i];if(id&&sh[id]&&!sh[id].ids.includes(x.k))sh[id].ids.push(x.k)}
-    if(sh.free&&!sh.free.ids.includes(x.k))sh.free.ids.push(x.k)}
-  if(n){applyF();const y=tv.scrollTop;render();tv.scrollTop=y}}catch(e){}}
-function applyF(){if(!FALL){F=null;return}const it={},nwI={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x))it[k]=x;else if(nw.has(k)&&LANGS.has(lgOf(x)))nwI[k]=x}
-  F={...FALL,items:it,nwI,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k]||(s.id==="new"&&nwI[k]))})),today:(FALL.today||[]).filter(k=>it[k])}}
-const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
-/* ---- 📺 Телевізор: телефон пише команду в Firestore, сторінка «Екран» у браузері телевізора (miy-dim/t) її виконує ---- */
-const SCRP="relaxtvscreen0",scr=()=>ls("relax-scr")||"";
-/* ---- Цей пристрій — телевізор (браузер Samsung/LG) або позначено вручну ---- */
-const TVM=/Tizen|SMART-TV|SmartTV|Web0S|webOS/i.test(navigator.userAgent)||ls("relax-tvmode")==="1";
-function tvCode(){let c=ls("relax-scr-tv");if(!/^\d{6}$/.test(c||"")){c=String(100000+Math.floor(Math.random()*900000));ls("relax-scr-tv",c)}return c}
+let F=null,loaded=false,MY={w:{},s:{},d:{},x:{}};
 try{const m=JSON.parse(ls("relax-my")||"null");if(m&&m.w&&m.s)MY={d:{},x:{},...m}}catch(e){}
 let TOP={d:{}};try{const t=JSON.parse(ls("relax-top")||"null");if(t&&t.d){TOP={d:{}};for(const d in t.d)TOP.d[d]=t.d[d].slice(0,5)}}catch(e){}
 const saveTop=()=>ls("relax-top",JSON.stringify(TOP));
@@ -735,12 +651,12 @@ function show(tab){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.closest(".tv-tabs"))show(b.dataset.tab)});
 function drawer(on){$("#tv-dr").classList.toggle("on",on);$("#tv-ov").classList.toggle("on",on)}
 $("#tv-mn").onclick=()=>drawer(true);$("#tv-ov").onclick=()=>drawer(false);
-$("#tv-sr").onclick=()=>go("search");$("#tv-nw").onclick=()=>go("cat:new");$("#tv-me").onclick=()=>go("my");
+$("#tv-sr").onclick=()=>go("search");$("#tv-me").onclick=()=>go("my");
 $("#tv-dr").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);if(b.dataset.go==="flats")show("flats");else{stack=[];go(b.dataset.go)}});
 function go(v,back){if(!back&&v!==view)stack.push(view);view=v;render();tv.scrollTop=0;
   const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top)))}
 function backBtn(t){return`<div class="tv-h"><button class="tv-sq" data-back aria-label="Назад">←</button>${esc(t)}</div>`}
-function item(k){return(F&&(F.items[k]||F.nwI[k]))||CATM[k]||MY.w[k]||MY.s[k]||MY.d[k]||MY.x[k]||null}
+function item(k){return(F&&F.items[k])||CATM[k]||MY.w[k]||MY.s[k]||MY.d[k]||MY.x[k]||null}
 /* ---- 📚 Весь каталог: велика бібліотека шматками (cat/index.json + cat/<десятиліття>-<n>.json) ---- */
 let CATI=null,NEWL=null;const CATM={},CATF={},LIB={dec:"2020",g:"",c:"",so:"s",show:40};
 const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(ch=>127397+ch.charCodeAt(0))):"";
@@ -751,12 +667,12 @@ async function catChunk(f){if(CATF[f])return CATF[f];try{const r=await fetch("ca
 async function catNew(){if(NEWL)return NEWL;await catIdx();try{const r=await fetch("cat/new.json");NEWL=r.ok?(await r.json()).map(x=>{const y=conv(x,"");if(!F||!F.items[y.k])CATM[y.k]=y;return y.k}):[]}catch(e){NEWL=[]}return NEWL}
 async function catOv(x){if(x.ov||!x._f)return;try{const r=await fetch("cat/ov/"+x._f);if(r.ok){const o=await r.json();(CATF[x._f]||[]).forEach(y=>{if(o[y.k])y.ov=o[y.k]})}}catch(e){}}
 const libFiles=()=>CATI?CATI.chunks.filter(c=>c.dec===LIB.dec).map(c=>c.f):[];
-function libRows(){let rows=libFiles().flatMap(f=>CATF[f]||[]).filter(okX);
+function libRows(){let rows=libFiles().flatMap(f=>CATF[f]||[]);
   if(LIB.g)rows=rows.filter(x=>(x.g||[]).includes(LIB.g));if(LIB.c)rows=rows.filter(x=>(x.c||[]).includes(LIB.c));
   if(LIB.so==="y")rows=[...rows].sort((a,b)=>b.y-a.y||b.v-a.v);else if(LIB.so==="p")rows=[...rows].sort((a,b)=>(b.pop||0)-(a.pop||0));
   return rows}
 async function libMore(){const fs=libFiles(),next=fs.find(f=>!CATF[f]);if(next){await catChunk(next);return true}return false}
-function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,v:x.v,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w,aw:x.aw,yt:x.yt,yl:x.yl,lg:x.lg}}
+function snap(x){return{k:x.k,id:x.id,o:x.o,u:x.u,y:x.y,r:x.r,tm:x.tm,v:x.v,p:x.p,ov:x.ov,ol:x.ol,g:x.g,n:x.n,rt:x.rt,w:x.w,aw:x.aw}}
 const st=k=>MY.s[k]?"✓":MY.d[k]?"▶":MY.w[k]?"♥":MY.x[k]?"✕":"";
 /* ---- Топ на вечір: 5 різних жанрів щодня, без повторів ---- */
 const dayKey=()=>{try{return new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})}catch(e){return new Date().toISOString().slice(0,10)}};
@@ -780,7 +696,7 @@ function pick5(mood,browse){const day=dayKey();if(!F)return[];
 function daily(){const day=dayKey();return TOP.d[day]?TOP.d[day].slice(0,5):pick5("",false)}
 function topToday(){if(CUR[MOOD])return CUR[MOOD];if(!MOOD)return daily();return CUR[MOOD]=pick5(MOOD,true)}
 function more(){CUR[MOOD]=pick5(MOOD,true)}
-function waiting(){const day=dayKey();return[...new Set(Object.keys(TOP.d).filter(d=>d!==day).sort().reverse().flatMap(d=>TOP.d[d]))].filter(k=>!st(k)&&okX(item(k)))}
+function waiting(){const day=dayKey();return[...new Set(Object.keys(TOP.d).filter(d=>d!==day).sort().reverse().flatMap(d=>TOP.d[d]))].filter(k=>!st(k)&&item(k))}
 const MOODS=["drama","comedy","melo","thriller","detective","crime","action","adventure","scifi","history","war","true","doc","fantasy"];
 const EMO={drama:"🎭",comedy:"😂",melo:"💔",thriller:"😱",detective:"🔍",crime:"🕶",action:"💥",adventure:"🧭",scifi:"🚀",history:"🏛",war:"🎖",true:"📜",doc:"🌍",fantasy:"🐉"};
 function moods(){return`<div class="tv-md"><button data-md="" aria-pressed="${!MOOD}">✦<i>Мікс</i></button>${MOODS.filter(id=>idsOf(id).length).map(id=>`<button data-md="${id}" aria-pressed="${MOOD===id}">${EMO[id]}<i>${esc(titleOf(id))}</i></button>`).join("")}</div>`}
@@ -795,7 +711,7 @@ function byYear(a){return F?Object.keys(F.items).filter(k=>{const y=+F.items[k].
 const shelfOf=id=>F&&F.shelves.find(s=>s.id===id);
 function idsOf(id){const ids=(JOIN[id]||[id]).flatMap(i=>(shelfOf(i)||{}).ids||[]);return[...new Set(ids)]}
 function titleOf(id){return NAME[id]||(shelfOf(id)||{}).t||""}
-const PICU=new Set();function picOf(id){if(PIC.has(id)&&!TVM)return"tv/"+id+".jpg";const ks=idsOf(id).filter(k=>item(k)&&item(k).p),k=ks.find(k=>!PICU.has(item(k).p))||ks[0];if(!k)return"";PICU.add(item(k).p);return item(k).p}
+function picOf(id){if(PIC.has(id))return"tv/"+id+".jpg";const k=idsOf(id)[0];return k&&item(k)?item(k).p:""}
 function cat(id){return`<button class="tv-cat" data-cat="${esc(id)}"><img src="${esc(picOf(id))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(titleOf(id))}</span></button>`}
 const dur=x=>x.k==="t"?(x.n?x.n+" сез.":""):(x.rt?Math.floor(x.rt/60)+" год "+x.rt%60+" хв":"");
 function where1(w){if(!w)return"";const mine=[...(w.s||[]),...(w.f||[])].find(n=>SVC.has(n));if(mine)return`<span class="pl">▶ ${esc(mine)}</span>`;if(w.f&&w.f.length)return`<span class="pl">▶ ${esc(w.f[0])}</span>`;if(w.s&&w.s.length)return`<span class="pl">▶ ${esc(w.s[0])}</span>`;if(w.r&&w.r.length)return`<span class="rn">₿ оренда</span>`;if(w.b&&w.b.length)return`<span class="rn">купити</span>`;return""}
@@ -803,18 +719,17 @@ function oscY(){const ys=idsOf("oscar").flatMap(k=>(((item(k)||{}).aw||{}).oscar
 function card(k,aw){const x=item(k);const wins=aw&&x?(((x.aw||{})[aw])||[]):[];if(!x)return"";const mk=st(k);
   return`<button class="tv-fc" data-k="${esc(k)}"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><div><b>${esc(x.u||x.o)}</b><small>${[x.y,dur(x)].filter(Boolean).map(esc).join(" · ")}</small>
   <div class="tv-bd">${x.r?`<span class="st">★ ${x.r.toFixed(1)}</span>`:x.tm?`<span class="st">★ ${x.tm.toFixed(1)}</span>`:""}${x.m&&(x.v||0)<100?`<span class="nw">🌱</span>`:""}${where1(x.w)}${mk?`<span class="my">${mk}</span>`:""}${wins.map(w=>`<span class="aw">🏆 ${esc(w[1])} ${w[0]}</span>`).join("")}</div>${x.ov?`<p>${esc(x.ov)}</p>`:""}</div></button>`}
-function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
+function render(){let h="";const[v,arg]=view.split(":");
   if(v==="home"){
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
     const top=topToday(),wt=waiting(),osc=idsOf("oscar");
     h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
-    for(const sh of F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length))h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
     h+=`<div class="tv-h">Категорії<button class="mo" data-go="films" aria-label="Усі категорії">›</button></div><div class="tv-grid">${CATS.filter(id=>idsOf(id).length).map(cat).join("")}</div>`;
     if(CATI)h+=`<div class="tv-two"><button data-go="lib" style="grid-column:1/3;background:#1d6fe0">📚<b style="background:#0b3d8a">${CATI.total.toLocaleString("uk")}</b></button></div>`;
-    if(NEWL&&NEWL.length)h+=`<div class="tv-h">🌱 Нові відкриття<button class="mo" data-go="newl" aria-label="Усі">›</button></div>`+row(NEWL.filter(k=>!st(k)&&okX(item(k))).slice(0,15),"sm");
+    if(NEWL&&NEWL.length)h+=`<div class="tv-h">🌱 Нові відкриття<button class="mo" data-go="newl" aria-label="Усі">›</button></div>`+row(NEWL.filter(k=>!st(k)).slice(0,15),"sm");
     const cont=Object.keys(MY.d).reverse();
     if(cont.length)h+=`<div class="tv-h">Продовжити перегляд</div><div class="tv-cnt">${cont.map(k=>{const x=item(k);return x?`<button data-k="${esc(k)}"><img src="${esc(x.p)}" alt=""><div><b>${esc(x.u||x.o)}</b><i></i></div></button>`:""}).join("")}</div>`;
     h+=`<div class="tv-two"><button data-go="my">♥<b>${Object.keys(MY.w).length}</b></button><button data-go="seen">✓<b>${Object.keys(MY.s).length}</b></button></div>`;
@@ -825,12 +740,7 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
     const top=topToday(),wt=waiting();
     h=backBtn("🔥 Топ на вечір")+moods()+`<div class="tv-list">${top.map(k=>card(k)).join("")}</div><button class="tv-more" data-more>↻ Ще 5</button>`+(wt.length?`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small></div><div class="tv-list">${wt.map(k=>card(k)).join("")}</div>`:"");
   }else if(v==="svc"){
-    const all=allSvc(),c=scr();h=backBtn("⚙ Налаштування")
-     +`<div class="tv-h">Мови</div><div class="tv-svc ln">${LNS.map(([l,t])=>`<button data-lang="${l}" aria-pressed="${LANGS.has(l)}">${t}</button>`).join("")}</div>`
-     +`<div class="tv-h">Показувати</div><div class="tv-svc one"><button data-free aria-pressed="${FREE}">🆓 Тільки безкоштовні</button><button data-sd aria-pressed="${SD}">📼 Також старі записи (не HD)</button></div>`
-     +`<div class="tv-h">📺 Телевізор</div>`+(TVM?`<div class="tv-pair"><input value="${esc(tvCode())}" readonly aria-label="Код цього телевізора"></div><p class="tv-note">Код цього телевізора — введи його в телефоні, щоб надсилати фільми сюди.</p>`:c?`<div class="tv-pair"><input value="${esc(c)}" readonly aria-label="Код телевізора"><button data-scr="">Відключити</button></div>`
-       :`<div class="tv-pair"><input id="scr-in" inputmode="numeric" maxlength="6" placeholder="код з ТБ" aria-label="Код телевізора"><button data-scr="1">Підключити</button></div><p class="tv-note">Відкрий на телевізорі закладку Relax TV — там 6 цифр.</p>`)
-     +`<div class="tv-h">Мої сервіси</div><div class="tv-svc">${all.map(n=>`<button data-svc="${esc(n)}" aria-pressed="${SVC.has(n)}">${esc(n)}</button>`).join("")||`<p class="tv-note">Список з'явиться після завантаження фільмів</p>`}</div>`;
+    const all=allSvc();h=backBtn("⚙ Мої сервіси")+`<div class="tv-svc">${all.map(n=>`<button data-svc="${esc(n)}" aria-pressed="${SVC.has(n)}">${esc(n)}</button>`).join("")||`<p class="tv-note">Список з'явиться після завантаження фільмів</p>`}</div>`;
   }else if(v==="lib"){
     if(!CATI){h=backBtn("📚 Весь каталог")+`<p class="tv-note">Завантажую…</p>`;catIdx().then(()=>{if(view==="lib")render()})}else{
     const fs=libFiles();if(fs.length&&!CATF[fs[0]]){h=backBtn("📚 Весь каталог")+`<p class="tv-note">Завантажую…</p>`;catChunk(fs[0]).then(()=>{if(view==="lib")render()})}else{
@@ -843,7 +753,7 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
      +`<div class="tv-list">${rows.slice(0,LIB.show).map(x=>card(x.k)).join("")||`<p class="tv-note">Тут поки порожньо</p>`}</div>`
      +(rows.length>LIB.show||more?`<button class="tv-more" data-libmore>↓ Ще</button>`:"");}}
   }else if(v==="newl"){
-    h=backBtn("🌱 Нові відкриття")+`<div class="tv-list">${(NEWL||[]).filter(k=>okX(item(k))).map(k=>card(k)).join("")}</div>`;
+    h=backBtn("🌱 Нові відкриття")+`<div class="tv-list">${(NEWL||[]).map(k=>card(k)).join("")}</div>`;
   }else if(v==="arch"){
     const days=Object.keys(TOP.d).sort().reverse();
     h=backBtn("🗂 Архів добірок")+`<p class="tv-note" style="margin-top:0">📱 Лише на цьому пристрої</p>`+(days.length?days.map(d=>`<div class="tv-arc"><h4>${d.split("-").reverse().join(".")}</h4>${row(TOP.d[d],"sm")}</div>`).join(""):`<p class="tv-note">Поки порожньо</p>`);
@@ -888,11 +798,11 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
     $("#tv-res").innerHTML=t.length<2?"":ks.length?ks.map(card).join(""):`<p class="tv-note">Нічого не знайдено</p>`}}
 }
 function load(){loaded=true;render();
-  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;if(TVM)for(const k in j.items){const x=j.items[k];if(x.p)x.p=x.p.replace("/w342/","/w500/")}FALL=j;applyF();render();tvPull();addFree();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
+  fetch("films.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.shelves||!j.items)throw 0;F=j;render();tvPull();catNew().then(()=>{if(view==="home"){const y=tv.scrollTop;render();tv.scrollTop=y}})}).catch(()=>{F=null;loaded=false;render()});
 }
 function where(w){if(!w||!(w.s||w.f||w.r||w.b))return`<p>Зараз у польських сервісах не знайдено.</p>`;
   const g=(t,a)=>a&&a.length?`<div class="tv-grp"><i>${t}</i>${a.map(n=>`<b>${esc(n)}</b>`).join("")}</div>`:"";
-  return g("Підписка",w.s)+g("Безкоштовно",w.f)+g("Оренда",w.r)+g("Купити",w.b)+""}
+  return g("Підписка",w.s)+g("Безкоштовно",w.f)+g("Оренда",w.r)+g("Купити",w.b)+(w.l?`<a href="${esc(w.l)}" target="_blank" rel="noopener">Усі варіанти →</a>`:"")}
 let cur="";
 function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._ovt=1;catOv(x).then(()=>{if(cur===k)open(k)})}cur=k;
   $("#tv-fbox").innerHTML=`<button class="tv-fx" id="tv-fx" aria-label="Закрити">✕</button>
@@ -901,9 +811,7 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   <div class="tv-bd">${x.r?`<span class="st">★ IMDb ${x.r.toFixed(1)}</span>`:""}${x.tm?`<span>TMDB ${x.tm.toFixed(1)}</span>`:""}</div></div></div>
   ${x.aw?`<div class="tv-bd" style="margin-top:12px">${Object.values(x.aw).flat().map(w=>`<span class="aw">🏆 ${esc(w[1])} · ${w[0]}</span>`).join("")}</div>`:""}
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
-  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+(x.k==="t"?" серій":" частини"):""}</small></div>`
-   :isFree(x)&&watchUrl(x)?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(provOf(x))}</button><small>Безкоштовно · відкриється пошук фільму на ${esc(provOf(x))}</small></div>`:""}
-  ${x.yt&&!(x.w&&(x.w.s||x.w.f||x.w.r||x.w.b))?"":`<div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>`}
+  ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}<div class="tv-fw"><h4>Де дивитися в Польщі</h4>${where(x.w)}</div>
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
   $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
@@ -912,10 +820,6 @@ function close(){$("#tv-fs").classList.remove("on");cur=""}
 function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s","x"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
   const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s","x"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
 $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]");if(md){MOOD=md.dataset.md;if(md.classList.contains("alt"))delete CUR[""];const y=tv.scrollTop;render();tv.scrollTop=y;return}
-  const lg=e.target.closest("[data-lang]");if(lg){const l=lg.dataset.lang;if(LANGS.has(l)){if(LANGS.size>1)LANGS.delete(l)}else LANGS.add(l);ls("relax-lang",JSON.stringify([...LANGS]));refilter();return}
-  if(e.target.closest("[data-free]")){FREE=!FREE;ls("relax-free",FREE?"1":"0");refilter();return}
-  if(e.target.closest("[data-sd]")){SD=!SD;ls("relax-sd",SD?"1":"0");refilter();return}
-  const sc=e.target.closest("[data-scr]");if(sc){if(sc.dataset.scr){const v=($("#scr-in").value||"").replace(/\D/g,"");if(v.length!==6){$("#scr-in").value="";$("#scr-in").placeholder="6 цифр";return}ls("relax-scr",v)}else localStorage.removeItem("relax-scr");render();return}
   const sv=e.target.closest("[data-svc]");if(sv){const n=sv.dataset.svc;SVC.has(n)?SVC.delete(n):SVC.add(n);saveSvc();MY.t=Date.now();ls("relax-my",JSON.stringify(MY));tvPush();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();sv.setAttribute("aria-pressed",String(SVC.has(n)));return}
   const lb=e.target.closest("[data-lib]");if(lb){const[k,...vv]=lb.dataset.lib.split(":");LIB[k]=vv.join(":");LIB.show=40;render();return}
   if(e.target.closest("[data-libmore]")){const y=tv.scrollTop;LIB.show+=40;const go2=()=>{render();tv.scrollTop=y};if(libRows().length<LIB.show)libMore().then(go2);else go2();return}
@@ -923,56 +827,10 @@ $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]")
   const af=e.target.closest("[data-awf]");if(af){AWF[view.split(":")[1]]=af.dataset.awf;const y=tv.scrollTop;render();tv.scrollTop=y;return}
   const t=e.target.closest("[data-k]"),c=e.target.closest("[data-cat]"),g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
   if(t)open(t.dataset.k);else if(c)go("cat:"+c.dataset.cat);else if(g)go(g.dataset.go);else if(b)go(stack.pop()||"home",true)});
-function refilter(){applyF();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();const y=tv.scrollTop;render();tv.scrollTop=y}
-const fstr=v=>({stringValue:String(v)});
-async function sendTV(k){const x=item(k),b=$("#b-tv");if(!x||!b||!(x.yt||watchUrl(x)))return;const c=scr();
-  if(!c){close();go("svc");return}
-  /* команда — у тому ж форматі, що й ♥ квартир (ids + ts): телефон пише .../likes/anna, телевізор відповідає в .../likes/serhii */
-  const t=Date.now(),base=`${TFB}/fam/${SCRP}${c}/likes/`,q=`?key=${TFBK}`;b.disabled=true;b.textContent="Надсилаю…";
-  try{const r=await fetch(base+"anna"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({fields:{ids:{arrayValue:{values:[fstr(x.yt?"p|"+t+"|"+x.yt.join(",")+"|"+encodeURIComponent(x.u||x.o||""):"u|"+t+"|"+encodeURIComponent(watchUrl(x))+"|"+encodeURIComponent(x.u||x.o||""))]}},ts:{integerValue:String(t)}}})});
-    if(!r.ok)throw r.status}catch(e){b.disabled=false;b.textContent="⚠ Не надіслалось ("+(typeof e==="number"?e:(e&&e.message)||"мережа")+") — ще раз";return}
-  b.textContent="Чекаю телевізор…";
-  for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,1500));
-    try{const j=await (await fetch(base+"serhii"+q,{cache:"no-store"})).json(),v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(o=>o.stringValue)[0]||"",pp=v.split("|");
-      if(pp[0]==="a"&&+pp[1]===t){const err=decodeURIComponent(pp[2]||"");if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent=err?"⚠ "+err:x.yt?"▶ Іде на телевізорі":"✅ Відкрито на ТБ — пультом натисни "+((x.w.f||[])[0]||"сервіс")}
-        if(!err){["w","d","s","x"].forEach(l=>delete MY[l][k]);MY.d[k]=snap(x);saveMy()}return}}catch(e){}}
-  if(cur===k&&$("#b-tv")){$("#b-tv").disabled=false;$("#b-tv").textContent="📺 Телевізор не відповідає — відкрий на ТБ закладку Relax TV"}}
-$("#tv-fs").addEventListener("click",e=>{if(e.target.closest("#b-tv")){TVM?playHere(cur):sendTV(cur);return}if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
+$("#tv-fs").addEventListener("click",e=>{if(e.target.id==="tv-fs"||e.target.closest("#tv-fx"))close();else if(e.target.closest("#bw"))toggle("w");else if(e.target.closest("#bd"))toggle("d");else if(e.target.closest("#bs"))toggle("s");else if(e.target.closest("#bx"))toggle("x")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#tv-fs").classList.contains("on"))close();else drawer(false)}});
-/* ---- Програвач на самому телевізорі + прийом команд з телефона ---- */
-let YTR=null,YP=null,PLAY=null;
-function ytApi(){return YTR||(YTR=new Promise(ok=>{if(window.YT&&YT.Player)return ok();const pv=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{pv&&pv();ok()};const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}))}
-function tvFs(el){const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
-function tvStop(){if(!PLAY)return;PLAY=null;try{YP&&YP.destroy()}catch(e){}YP=null;const o=$("#tvp");if(o){o.classList.remove("on");o.innerHTML=""}
-  const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&(document.fullscreenElement||document.webkitFullscreenElement)){try{f.call(document)}catch(e){}}}
-function tvPlay(cmd,onok,onerr){let o=$("#tvp");if(!o){o=document.createElement("div");o.id="tvp";document.body.appendChild(o)}
-  tvStop();PLAY=cmd;o.innerHTML='<button id="tvp-x">← Назад</button><button id="tvp-z">⤢ На весь екран</button><div id="tvp-yt"></div>';o.classList.remove("zoom");o.classList.add("on");tvFs(o);
-  $("#tvp-z").onclick=()=>{o.classList.toggle("zoom");tvFs(o);$("#tvp-z").textContent=o.classList.contains("zoom")?"⤡ Як було":"⤢ На весь екран"};
-  try{history.pushState({tvp:1},"")}catch(e){}
-  $("#tvp-x").onclick=()=>{history.state&&history.state.tvp?history.back():tvStop()};
-  ytApi().then(()=>{if(PLAY!==cmd)return;const pv={autoplay:1,rel:0,playsinline:1,modestbranding:1,fs:1};if(cmd.v.length>1)pv.playlist=cmd.v.slice(1).join(",");
-    YP=new YT.Player("tvp-yt",{width:"100%",height:"100%",videoId:cmd.v[0],playerVars:pv,events:{
-      onReady:e=>{try{e.target.playVideo()}catch(_){}onok&&onok()},
-      onError:e=>{const m=(e.data===101||e.data===150)?"Власник фільму не дозволяє показ поза YouTube":e.data===100?"Відео видалили з YouTube":"YouTube не зміг відкрити фільм";onerr&&onerr(m);tvStop();alert(m)}}})})}
-addEventListener("popstate",()=>{if(PLAY)tvStop()});
-document.addEventListener("keydown",e=>{if(PLAY&&(e.keyCode===10009||e.keyCode===27)){e.preventDefault();history.state&&history.state.tvp?history.back():tvStop()}});
-function playHere(k){const x=item(k);if(!x)return;
-  if(x.yt){["w","d","s","x"].forEach(l=>delete MY[l][k]);MY.d[k]=snap(x);saveMy();close();tvPlay({v:x.yt,n:x.u||x.o})}
-  else if(watchUrl(x))location.href=watchUrl(x)}
-if(TVM){const code=tvCode(),base=`${TFB}/fam/${SCRP}${code}/likes/`,q=`?key=${TFBK}`;let last=+(ls("relax-tv-last")||0);
-  const ack=(t,err)=>fetch(base+"serhii"+q+"&updateMask.fieldPaths=ids&updateMask.fieldPaths=ts",{method:"PATCH",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({fields:{ids:{arrayValue:{values:[{stringValue:"a|"+t+"|"+encodeURIComponent(err||"")}]}},ts:{integerValue:String(Date.now())}}})}).catch(()=>{});
-  const poll=()=>fetch(base+"anna"+q,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
-      const v=((((j.fields||{}).ids||{}).arrayValue||{}).values||[]).map(o=>o.stringValue)[0]||"",pp=v.split("|"),t=+pp[1]||0;
-      if(!(t>last&&t>Date.now()-5*60*1000))return;last=t;ls("relax-tv-last",String(t));
-      if(pp[0]==="p"){const ids=(pp[2]||"").split(",").filter(Boolean);let n="";try{n=decodeURIComponent(pp[3]||"")}catch(e){}if(ids.length)tvPlay({v:ids,n},()=>ack(t),m=>ack(t,m))}
-      else if(pp[0]==="u"){let u="";try{u=decodeURIComponent(pp[2]||"")}catch(e){}if(/^https:\/\//.test(u)){ack(t);setTimeout(()=>location.href=u,600)}}
-    }).catch(()=>{}).then(()=>setTimeout(poll,PLAY?12000:3000));
-  poll()}
 window.relaxShow=show;
-if(TVM){tv.classList.add("tvm");$("#tv-fs").classList.add("tvm")}
-if(location.hash==="#tv"||TVM){document.getElementById("hub").hidden=true;show("tv")}
+if(location.hash==="#tv"){document.getElementById("hub").hidden=true;show("tv")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(!b)return;const t=b.dataset.hub,h=document.getElementById("hub");
   if(t==="hub"){drawer(false);tv.hidden=true;h.hidden=false;scrollTo(0,0);if(location.hash)history.replaceState(null,"",location.pathname);return}
   h.hidden=true;if(t==="tv")show("tv");else{show("flats");scrollTo(0,0);if(window.flatsFirst)window.flatsFirst()}});
