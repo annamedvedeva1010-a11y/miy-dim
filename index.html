@@ -666,9 +666,26 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 #tv.tvm .tv-note{font-size:22px}
 .tv-more.alt{background:var(--tl);margin-top:10px}
 .tv-more{display:block;margin:10px auto 0;border:0;border-radius:12px;background:var(--tv);color:#fff;min-height:44px;padding:0 22px;font:900 16px Manrope,sans-serif!important}
+/* ⚽ Спорт */
+.tv-ms{display:grid;grid-template-columns:1fr;grid-gap:8px;padding:0 14px}
+.tv-m{display:flex;align-items:center;background:var(--tp);border-radius:14px;padding:10px 12px}
+.tv-m .w{flex:none;width:58px;text-align:center}.tv-m .w b{display:block;font:900 17px/1.1 Manrope,sans-serif}.tv-m .w small{font:800 11px Manrope,sans-serif;color:var(--tg)}
+.tv-m.on .w b{color:#ff4b5f}
+.tv-m .n{flex:1;min-width:0;margin:0 10px}.tv-m .n b{display:block;font:800 14.5px/1.25 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-m .n small{color:var(--tm);font:700 11.5px Manrope,sans-serif}
+.tv-m .g{flex:none;width:112px}.tv-m .g a+a{margin-top:6px}
+.tv-m .g a,.tv-lk a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#fff;background:#1d6fe0;border-radius:10px;min-height:36px;padding:3px 6px;font:800 12px/1.15 Manrope,sans-serif}
+.tv-m .g a.fr,.tv-lk a.fr{background:#0b7d51}
+.tv-lk{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px;padding:0 14px}.tv-lk a{min-height:48px;font-size:14px}
+#tv.tvm .tv-ms{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px;padding:0 24px}#tv.tvm .tv-m{padding:16px 20px}
+#tv.tvm .tv-m .w{width:104px}#tv.tvm .tv-m .w b{font-size:30px}#tv.tvm .tv-m .w small,#tv.tvm .tv-m .n small{font-size:18px}#tv.tvm .tv-m .n b{font-size:24px}
+#tv.tvm .tv-m .g{width:220px}#tv.tvm .tv-m .g a{min-height:56px;font-size:20px}
+#tv.tvm .tv-lk{grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:14px;padding:0 24px}#tv.tvm .tv-lk a{min-height:84px;font-size:21px}
+#tv.tvm .tv-m a:hover,#tv.tvm .tv-m a:focus,#tv.tvm .tv-lk a:hover,#tv.tvm .tv-lk a:focus{outline:5px solid #fff;outline-offset:2px}
+@media (max-width:520px){.tv-bar b{white-space:nowrap}}
+@media (max-width:400px){.tv-bar{gap:5px!important}.tv-bar .tv-sq{width:37px}}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
+  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sp" aria-label="Спорт">⚽</button><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
@@ -676,7 +693,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 <nav class="tv-dr" id="tv-dr" aria-label="Меню Relax TV"><h2>Relax <i>TV</i></h2>
   <button data-go="home"><span>⌂</span>Головна</button><button data-go="films"><span>▦</span>Категорії</button><button data-go="awards"><span>🏆</span>Премії та фестивалі</button><button data-go="picks"><span>◈</span>Підбірки</button><button data-go="tonight"><span>🔥</span>Топ на вечір</button>
   <button data-go="my"><span>♥</span>Мій список</button><button data-go="seen"><span>✓</span>Переглянуте</button><button data-go="cont"><span>▶</span>Продовжити</button><button data-go="lib"><span>📚</span>Весь каталог</button><button data-go="arch"><span>🗂</span>Архів добірок</button><button data-go="svc"><span>⚙</span>Мої сервіси</button><button data-go="soon:Серіали"><span>📺</span>Серіали</button><button data-go="search"><span>🔍</span>Пошук</button>
-  <hr><button data-go="flats"><span>🏠</span>Квартири</button></nav>
+  <hr><button data-go="sport"><span>⚽</span>Спорт</button><button data-go="flats"><span>🏠</span>Квартири</button></nav>
 <div class="tv-fs" id="tv-fs" role="dialog" aria-modal="true" aria-label="Фільм"><div class="tv-fbox" id="tv-fbox"></div></div>
 <script>
 {
@@ -769,7 +786,7 @@ function show(tab){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b&&b.closest(".tv-tabs"))show(b.dataset.tab)});
 function drawer(on){$("#tv-dr").classList.toggle("on",on);$("#tv-ov").classList.toggle("on",on)}
 $("#tv-mn").onclick=()=>drawer(true);$("#tv-ov").onclick=()=>drawer(false);
-$("#tv-sr").onclick=()=>go("search");$("#tv-nw").onclick=()=>go("cat:new");$("#tv-me").onclick=()=>go("my");
+$("#tv-sr").onclick=()=>go("search");$("#tv-nw").onclick=()=>go("cat:new");$("#tv-sp").onclick=()=>go("sport");$("#tv-me").onclick=()=>go("my");
 $("#tv-dr").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);if(b.dataset.go==="flats")show("flats");else{stack=[];go(b.dataset.go)}});
 function go(v,back){if(!back&&v!==view)stack.push(view);view=v;render();tv.scrollTop=0;
   const top=v.split(":")[0];document.querySelectorAll("#tv-dr [data-go]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.go.split(":")[0]===top)))}
@@ -837,6 +854,38 @@ function oscY(){const ys=idsOf("oscar").flatMap(k=>(((item(k)||{}).aw||{}).oscar
 function card(k,aw){const x=item(k);const wins=aw&&x?(((x.aw||{})[aw])||[]):[];if(!x)return"";const mk=st(k);
   return`<button class="tv-fc" data-k="${esc(k)}"><img src="${esc(x.p)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"><div><b>${esc(x.u||x.o)}</b><small>${[x.y,dur(x)].filter(Boolean).map(esc).join(" · ")}</small>
   <div class="tv-bd">${x.r?`<span class="st">★ ${x.r.toFixed(1)}</span>`:x.tm?`<span class="st">★ ${x.tm.toFixed(1)}</span>`:""}${x.m&&(x.v||0)<100?`<span class="nw">🌱</span>`:""}${where1(x.w)}${mk?`<span class="my">${mk}</span>`:""}${wins.map(w=>`<span class="aw">🏆 ${esc(w[1])} ${w[0]}</span>`).join("")}</div>${x.ov?`<p>${esc(x.ov)}</p>`:""}</div></button>`}
+/* ---- ⚽ Спорт: розклад (відкрите табло ESPN, без ключа) + перехід туди, де показують у Польщі. Лише офіційні сервіси.
+   Права на сезон 2026/27 звірено 26.12.2026 — перевірити влітку 2027. ---- */
+const SPS={tvp:["TVP Sport","https://sport.tvp.pl/transmisje",1],cp:["CANAL+","https://www.canalplus.com/pl/"],el:["Eleven Sports","https://www.elevensports.pl/"],pb:["Polsat Box Go","https://polsatboxgo.pl/live"],
+  hbo:["HBO Max","https://www.hbomax.com/pl/pl"],nba:["NBA League Pass","https://www.nba.com/watch/league-pass-stream"],rb:["Red Bull TV","https://www.redbull.tv/",1],dz:["FIFA+ на DAZN","https://www.dazn.com/",1],
+  vw:["Волейбол · YouTube","https://www.youtube.com/@volleyballworld/streams",1],wt:["Настільний теніс · YouTube","https://www.youtube.com/@wttglobal/streams",1]};
+const SPL=[["soccer/uefa.champions","⚽","Ліга чемпіонів",["cp","tvp"]],["soccer/uefa.europa","⚽","Ліга Європи",["pb"]],["soccer/uefa.europa.conf","⚽","Ліга конференцій",["pb"]],["soccer/eng.1","⚽","Англія",["cp"]],["soccer/esp.1","⚽","Іспанія",["cp"]],
+  ["soccer/ita.1","⚽","Італія",["el"]],["soccer/ger.1","⚽","Німеччина",["el"]],["soccer/fra.1","⚽","Франція",["el"]],["basketball/nba","🏀","НБА",["hbo","tvp"]],["racing/f1","🏎","Формула-1",["el"],1],["mma/ufc","🥊","UFC",["pb"],1]];
+const SPUA={"Real Madrid":"Реал Мадрид","Barcelona":"Барселона","Atlético Madrid":"Атлетіко","Arsenal":"Арсенал","Chelsea":"Челсі","Liverpool":"Ліверпуль","Manchester City":"Манчестер Сіті","Manchester United":"Манчестер Юнайтед","Tottenham Hotspur":"Тоттенгем","Bayern Munich":"Баварія","Borussia Dortmund":"Боруссія Д","Juventus":"Ювентус","AC Milan":"Мілан","Internazionale":"Інтер","Napoli":"Наполі","AS Roma":"Рома","Paris Saint-Germain":"ПСЖ","Shakhtar Donetsk":"Шахтар","Dynamo Kyiv":"Динамо Київ","Benfica":"Бенфіка","Los Angeles Lakers":"Лейкерс","Golden State Warriors":"Голден Стейт","Boston Celtics":"Бостон","Denver Nuggets":"Денвер","Oklahoma City Thunder":"Оклахома-Сіті","New York Knicks":"Нью-Йорк Нікс","San Antonio Spurs":"Сан-Антоніо"};
+let SP=null,spT=0,spBusy=false,spF="";
+const spDay=d=>{try{return new Date(d).toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})}catch(e){return new Date(d).toISOString().slice(0,10)}};
+const spHM=d=>{try{return new Date(d).toLocaleTimeString("uk-UA",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"})}catch(e){return new Date(d).toTimeString().slice(0,5)}};
+const spA=(k,t)=>`<a class="${SPS[k][2]?"fr":""}" href="${SPS[k][1]}"${TVM?"":' target="_blank" rel="noopener"'}>${t||""}${esc(SPS[k][0])}</a>`;
+async function spLoad(){if(spBusy||Date.now()-spT<55000)return;spBusy=true;
+  const ymd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10).replace(/-/g,""),q="?limit=200&dates="+ymd(-1)+"-"+ymd(2);
+  const all=await Promise.all(SPL.map(async(l,i)=>{try{const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/"+l[0]+"/scoreboard"+(l[4]?"":q));if(!r.ok)throw 0;const j=await r.json();
+    return(j.events||[]).map(e=>{try{const st=e.status.type,c=(e.competitions[0]||{}).competitors||[],h=c.find(x=>x.homeAway==="home"),a=c.find(x=>x.homeAway==="away");
+      const nm=t=>SPUA[t.team.displayName]||t.team.displayName;
+      return{i,t:+new Date(e.date),st:st.state,off:/POSTPONED|CANCELED/.test(st.name||""),n:!l[4]&&h&&a?[nm(h),nm(a)]:[e.name],sc:!l[4]&&h&&a?h.score+":"+a.score:"",ck:/HALF/.test(st.name||"")?"перерва":l[0].startsWith("soccer")?(e.status.displayClock||""):""}}catch(x){return null}}).filter(Boolean)}catch(e){return null}}));
+  spBusy=false;spT=Date.now();if(all.some(Boolean))SP=[].concat(...all.filter(Boolean)).sort((a,b)=>a.t-b.t);else if(!SP)SP=[];
+  const b=$("#tv-spb");if(b&&view==="sport")b.innerHTML=spHtml()}
+function spCard(x){const l=SPL[x.i],live=x.st==="in";
+  return`<div class="tv-m${live?" on":""}"><div class="w">${live?`<b>${x.sc||"●"}</b><small>${esc(x.ck||"наживо")}</small>`:`<b>${spHM(x.t)}</b>`}</div><div class="n">${x.n.map(n=>`<b>${esc(n)}</b>`).join("")}<small>${l[1]} ${l[2]}</small></div><div class="g">${l[3].slice(0,2).map(k=>k==="tvp"?`<a class="fr" href="https://sport.tvp.pl/transmisje/${l[1]==="🏀"?"koszykowka":"pilka-nozna"}"${TVM?"":' target="_blank" rel="noopener"'}>TVP · вибрані</a>`:spA(k,"▶ ")).join("")}</div></div>`}
+function spHtml(){const now=Date.now(),d0=spDay(now),d1=spDay(now+864e5),rows=(SP||[]).filter(x=>x.st!=="post"&&!x.off),ls=[...new Set(rows.filter(x=>SPL[x.i][4]||spDay(x.t)<=d1).map(x=>x.i))].sort((a,b)=>a-b);
+  if(spF!==""&&!ls.includes(+spF))spF="";const f=rows.filter(x=>spF===""||x.i===+spF),sec=(t,r)=>r.length?`<div class="tv-h">${t} <small>${r.length}</small></div><div class="tv-ms">${r.map(spCard).join("")}</div>`:"";
+  const live=f.filter(x=>x.st==="in"),pre=f.filter(x=>x.st==="pre"&&x.t>now-3*36e5);
+  const far=pre.filter(x=>SPL[x.i][4]&&spDay(x.t)>d1);
+  let h=ls.length>1?`<div class="tv-chips"><button data-sp="" aria-pressed="${spF===""}">Усе</button>${ls.map(i=>`<button data-sp="${i}" aria-pressed="${spF===String(i)}">${SPL[i][1]} ${SPL[i][2]}</button>`).join("")}</div>`:"";
+  h+=SP===null?`<p class="tv-note">Завантажую…</p>`:sec("🔴 Наживо",live)+sec("Сьогодні",pre.filter(x=>spDay(x.t)===d0))+sec("Завтра",pre.filter(x=>spDay(x.t)===d1))||`<p class="tv-note">${SP.length?"Сьогодні й завтра матчів немає":"Розклад зараз не завантажився"}</p>`;
+  if(far.length)h+=`<div class="tv-h">Скоро</div><div class="tv-ms">${far.slice(0,4).map(x=>spCard(x).replace(/<div class="w"><b>[^<]*/,`<div class="w"><b>${spDay(x.t).slice(8)}.${spDay(x.t).slice(5,7)}`)).join("")}</div>`;
+  const grp=a=>`<div class="tv-lk">${a.map(k=>spA(k)).join("")}</div>`;
+  return h+`<div class="tv-h">🆓 Безкоштовно</div>`+grp(["tvp","vw","wt","rb","dz"])+`<div class="tv-h">За підпискою</div>`+grp(["cp","el","pb","hbo","nba"])}
+setInterval(()=>{if(!tv.hidden&&!document.hidden&&view==="sport")spLoad()},60000);
 function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
   if(v==="home"){
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
@@ -876,6 +925,8 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
      +`<div class="tv-chips">${chip("c","","🌍")}${CATI.countries.slice(0,16).map(c=>chip("c",c,flag(c))).join("")}</div>`
      +`<div class="tv-list">${rows.slice(0,LIB.show).map(x=>card(x.k)).join("")||`<p class="tv-note">Тут поки порожньо</p>`}</div>`
      +(rows.length>LIB.show||more?`<button class="tv-more" data-libmore>↓ Ще</button>`:"");}}
+  }else if(v==="sport"){
+    h=backBtn("⚽ Спорт")+`<div id="tv-spb">${spHtml()}</div>`;spLoad();
   }else if(v==="newl"){
     h=backBtn("🌱 Нові відкриття")+`<div class="tv-list">${(NEWL||[]).filter(k=>okX(item(k))).map(k=>card(k)).join("")}</div>`;
   }else if(v==="arch"){
@@ -950,6 +1001,7 @@ $("#tvbody").addEventListener("click",e=>{const md=e.target.closest("[data-md]")
   if(e.target.closest("[data-free]")){FREE=!FREE;ls("relax-free",FREE?"1":"0");refilter();return}
   if(e.target.closest("[data-sd]")){SD=!SD;ls("relax-sd",SD?"1":"0");refilter();return}
   const sc=e.target.closest("[data-scr]");if(sc){if(sc.dataset.scr){const v=($("#scr-in").value||"").replace(/\D/g,"");if(v.length!==6){$("#scr-in").value="";$("#scr-in").placeholder="6 цифр";return}ls("relax-scr",v)}else localStorage.removeItem("relax-scr");render();return}
+  const spb=e.target.closest("[data-sp]");if(spb){spF=spb.dataset.sp;$("#tv-spb").innerHTML=spHtml();return}
   const sv=e.target.closest("[data-svc]");if(sv){const n=sv.dataset.svc;SVC.has(n)?SVC.delete(n):SVC.add(n);saveSvc();MY.t=Date.now();ls("relax-my",JSON.stringify(MY));tvPush();Object.keys(CUR).forEach(k=>delete CUR[k]);BROWSE.clear();sv.setAttribute("aria-pressed",String(SVC.has(n)));return}
   const lb=e.target.closest("[data-lib]");if(lb){const[k,...vv]=lb.dataset.lib.split(":");LIB[k]=vv.join(":");LIB.show=40;render();return}
   if(e.target.closest("[data-libmore]")){const y=tv.scrollTop;LIB.show+=40;const go2=()=>{render();tv.scrollTop=y};if(libRows().length<LIB.show)libMore().then(go2);else go2();return}
