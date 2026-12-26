@@ -698,11 +698,16 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 #tv.tvm .tv-ms{grid-template-columns:repeat(2,minmax(0,1fr))}#tv.tvm .tv-m .w{width:120px}#tv.tvm .tv-m .w b{font-size:36px}#tv.tvm .tv-m .n b{font-size:32px}#tv.tvm .tv-m .w small,#tv.tvm .tv-m .n small{font-size:24px}
 #tv.tvm .tv-m .g{width:260px}#tv.tvm .tv-m .g a{min-height:64px;font-size:26px}
 #tv.tvm .tv-lk{grid-template-columns:repeat(5,minmax(0,1fr))}#tv.tvm .tv-lk a{font-size:28px;min-height:96px}
+/* ⚽ велика кнопка: на телефоні — на головній, на ТБ — у шапці */
+.tv-spb{display:block;width:calc(100% - 28px);margin:12px 14px 0;min-height:64px;border:0;border-radius:16px;background:#0b7d51;color:#fff;font:900 24px Manrope,sans-serif!important}
+#tv:not(.tvm) #tv-sp{display:none}
+#tv.tvm #tv-sp{width:auto;height:84px;padding:0 34px;background:#0b7d51;color:#fff;font-size:38px!important;font-weight:900!important;border-radius:20px}#tv-sp span{margin-left:14px}
+#tv.tvm #tv-sp:hover,#tv.tvm #tv-sp:focus{outline:5px solid #fff;outline-offset:2px}
 @media (max-width:520px){.tv-bar b{white-space:nowrap}}
 @media (max-width:400px){.tv-bar{gap:5px!important}.tv-bar .tv-sq{width:37px}}
 </style>
 <section id="tv" hidden aria-label="Relax TV">
-  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sp" aria-label="Спорт">⚽</button><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
+  <div class="tv-bar"><button class="tv-sq" data-hub="hub" aria-label="На головну">←</button><button class="tv-sq" id="tv-mn" aria-label="Меню">☰</button><b>Relax <i>TV</i></b><button class="tv-sq" id="tv-sp" aria-label="Спорт">⚽<span>Спорт</span></button><button class="tv-sq" id="tv-nw" aria-label="Новинки">🆕</button><button class="tv-sq" id="tv-sr" aria-label="Пошук">🔍</button><button class="tv-sq" id="tv-me" aria-label="Мій список">♥</button></div>
   <div id="tvbody"><p class="tv-note">Завантажую…</p></div>
   <footer class="tv-foot"><img src="tmdb.svg" alt="TMDB" width="40" height="29"><span>This product uses the TMDB API but is not endorsed or certified by TMDB. Дані «де дивитися» — JustWatch. Рейтинг IMDb — OMDb.</span></footer>
 </section>
@@ -727,13 +732,14 @@ const PROV_SITE={"Rakuten TV":"rakuten.tv","Filmzie":"filmzie.com","Bloodstream"
 const provOf=x=>{const fs=(x&&x.w&&x.w.f)||[];return["TVP","Plex","Rakuten TV","Filmzie"].find(p=>fs.includes(p))||fs[0]||""};
 function watchUrl(x){const n=provOf(x);if(!n)return"";const t=x.o||x.u||"";if(PROV_URL[n]&&/^[\u0000-\u024F]+$/.test(t))return PROV_URL[n]+encodeURIComponent(t);
   return"https://www.google.com/search?q="+encodeURIComponent(`${x.u||t} ${x.y||""} ${n} oglądaj online`+(PROV_SITE[n]?` site:${PROV_SITE[n]}`:""))}
-const isFree=x=>!!(x&&(x.yt||(x.w&&x.w.f&&x.w.f.length)));
+/* на телевізорі — лише те, що грає одразу з однієї кнопки (рішення Анни 26.12.2026); на телефоні — усе безкоштовне */
+const hasF=x=>!!(x&&x.w&&x.w.f&&x.w.f.length),isFree=x=>!!(x&&(x.yt||(!TVM&&hasF(x))));
 const lgOf=x=>{if(x.yl)return x.yl;if(((x.w&&x.w.f)||[]).includes("TVP"))return"pl";const o=x.lg||(x.c&&{RU:"ru",UA:"ua",PL:"pl"}[x.c[0]])||"";return o==="uk"?"ua":o==="ru"?"ru":o==="pl"?"pl":"en"};
 let SD=ls("relax-sd")==="1";
 const okX=x=>!!x&&(!FREE||isFree(x))&&LANGS.has(lgOf(x))&&(SD||!(x.yt&&x.hd===0));
 /* Більше вибору: безкоштовні в Польщі фільми з усього каталогу (cat/free.json) розкладаються по категоріях */
 const GSH={18:"drama",35:"comedy",10749:"melo",53:"thriller",80:"crime",28:"action",12:"adventure",27:"horror",878:"scifi",14:"fantasy",36:"history",10752:"war",99:"doc",10402:"music",37:"western",9648:"detective"};
-async function addFree(){if(!FALL||FALL._free)return;FALL._free=1;try{const ix=await catIdx();const r=await fetch("cat/free.json");if(!r.ok)return;const rows=await r.json();
+async function addFree(){if(TVM||!FALL||FALL._free)return;FALL._free=1;try{const ix=await catIdx();const r=await fetch("cat/free.json");if(!r.ok)return;const rows=await r.json();
   const img=TVM?"https://image.tmdb.org/t/p/w500":((ix&&ix.img)||"https://image.tmdb.org/t/p/w342"),sh={};(FALL.shelves||[]).forEach(z=>sh[z.id]=z);let n=0;
   for(const x of rows){if(FALL.items[x.k])continue;const ids=(x.g||[]).filter(i=>typeof i==="number");x.p=x.p&&!x.p.startsWith("http")?img+x.p:x.p;
     x.g=ids.map(i=>(ix&&ix.genres[i])||"").filter(Boolean);if(!x.u)x.u=x.o;x.m=1;FALL.items[x.k]=x;n++;
@@ -917,7 +923,7 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
   if(v==="home"){
     if(!F){h=`<p class="tv-note">Фільми зараз не завантажились. Вони оновлюються щоранку — зазирни пізніше.</p>`}else{
     const top=topToday(),wt=waiting(),osc=idsOf("oscar");
-    h=`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
+    h=(TVM?"":`<button class="tv-spb" data-go="sport">⚽ Спорт</button>`)+`<section class="tv-top"><div class="tv-h"><span>🔥</span>Топ на вечір<button class="mo" data-go="svc" aria-label="Мої сервіси" style="color:#fff">⚙</button><button class="mo" data-go="tonight" aria-label="Усі" style="margin-left:0">›</button></div>${moods()}${top.length?row(top):`<p class="tv-note">Нових фільмів тут поки немає</p>`}${MOOD||CUR[""]?`<button class="tv-more alt" data-md="">✦ Добірка дня</button>`:""}<button class="tv-more" data-more>↻ Ще 5</button></section>`;
     for(const sh of F.shelves.filter(z=>z.id.startsWith("yt_")&&z.ids.length))h+=`<div class="tv-h">▶ ${esc(sh.e==="RU"?"":sh.e)} ${esc(sh.t)} <small>${sh.ids.length}</small><button class="mo" data-cat="${esc(sh.id)}" aria-label="Усі">›</button></div>`+row(sh.ids.filter(k=>!st(k)).slice(0,20),"sm");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
@@ -1012,7 +1018,7 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
   ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+(x.k==="t"?" серій":" частини"):""}</small></div>`
    :isFree(x)&&watchUrl(x)?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(provOf(x))}</button><small>Безкоштовно · відкриється пошук фільму на ${esc(provOf(x))}</small></div>`:""}
-  ${isFree(x)?"":`<p class="tv-fov">Безкоштовно поки ніде немає</p>`}
+  ${isFree(x)?"":`<p class="tv-fov">${hasF(x)?"Цей фільм відкривається лише з телефона":"Безкоштовно поки ніде немає"}</p>`}
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
   $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
