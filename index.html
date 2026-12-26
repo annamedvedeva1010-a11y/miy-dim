@@ -746,7 +746,13 @@ async function addFree(){if(TVM||!FALL||FALL._free)return;FALL._free=1;try{const
     for(const i of ids){const id=GSH[i];if(id&&sh[id]&&!sh[id].ids.includes(x.k))sh[id].ids.push(x.k)}
     if(sh.free&&!sh.free.ids.includes(x.k))sh.free.ids.push(x.k)}
   if(n){applyF();const y=tv.scrollTop;render();tv.scrollTop=y}}catch(e){}}
-function applyF(){if(!FALL){F=null;return}const it={},nwI={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x))it[k]=x;else if(nw.has(k)&&LANGS.has(lgOf(x)))nwI[k]=x}
+/* ТБ: у жанрових полицях з сервера фільмів YouTube майже нема — розкладаємо їх по жанрах тут */
+const GUA={"Драма":"drama","Комедія":"comedy","Бойовик":"action","Трилер":"thriller","Мелодрама":"melo","Кримінал":"crime","Пригоди":"adventure","Жахи":"horror","Детектив":"detective","Фантастика":"scifi","Військовий":"war","Історичний":"history","Фентезі":"fantasy","Документальний":"doc","Вестерн":"western","Музика":"music"};
+/* ТБ: за справжньою оцінкою (у фільмів YouTube мало голосів, wsc їх вирівнює) */
+const rate=x=>TVM?((x.v||0)*(x.r||x.tm||0)+30*5.5)/((x.v||0)+30):wsc(x);
+function ytShelves(){if(!TVM||FALL._yg)return;FALL._yg=1;const sh={};(FALL.shelves||[]).forEach(z=>sh[z.id]=z);const ero=new Set((sh.ero||{ids:[]}).ids),put=(id,k)=>{if(sh[id]&&!sh[id].ids.includes(k))sh[id].ids.push(k)};
+  Object.keys(FALL.items).filter(k=>FALL.items[k].yt&&FALL.items[k].k==="m"&&!ero.has(k)).sort((a,b)=>rate(FALL.items[b])-rate(FALL.items[a])).forEach(k=>{const x=FALL.items[k];(x.g||[]).forEach(g=>GUA[g]&&put(GUA[g],k));if(x.rt&&x.rt<=90)put("short",k);put("free",k)})}
+function applyF(){if(!FALL){F=null;return}ytShelves();const it={},nwI={},nw=new Set(((FALL.shelves||[]).find(z=>z.id==="new")||{}).ids||[]);for(const k in FALL.items){const x=FALL.items[k];if(okX(x))it[k]=x;else if(nw.has(k)&&LANGS.has(lgOf(x)))nwI[k]=x}
   F={...FALL,items:it,nwI,shelves:FALL.shelves.map(s=>({...s,ids:s.ids.filter(k=>it[k]||(s.id==="new"&&nwI[k]))})),today:(FALL.today||[]).filter(k=>it[k])}}
 const LNS=[["ua","🇺🇦 UA"],["ru","RU"],["en","🇬🇧 EN"],["pl","🇵🇱 PL"]];
 /* ---- 📺 Телевізор: телефон пише команду в Firestore, сторінка «Екран» у браузері телевізора (miy-dim/t) її виконує ---- */
@@ -843,15 +849,15 @@ let MOOD="";const CUR={},BROWSE=new Set();
 function pick5(mood,browse){const day=dayKey();if(!F)return[];
   const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10),used=new Set(Object.keys(TOP.d).filter(d=>d>=lim&&d!==day).flatMap(d=>TOP.d[d])),ero=new Set(idsOf("ero")),only=mood?new Set(idsOf(mood)):null;
   const r=rnd(day+mood+BROWSE.size),pool=Object.keys(F.items).filter(k=>{const x=F.items[k];return x.k==="m"&&x.p&&!used.has(k)&&!BROWSE.has(k)&&!st(k)&&(mood==="ero"||!ero.has(k))&&(!only||only.has(k))})
-    .map(k=>[k,wsc(F.items[k])+r()*.8]).sort((a,b)=>b[1]-a[1]).slice(0,60);
-  const base=!browse&&!mood&&F.today&&F.day===day?F.today.filter(k=>F.items[k]&&!st(k)):[];
+    .map(k=>[k,rate(F.items[k])+r()*.8]).sort((a,b)=>b[1]-a[1]).slice(0,60);
+  const base=!TVM&&!browse&&!mood&&F.today&&F.day===day?F.today.filter(k=>F.items[k]&&!st(k)):[];
   const out=[...base],gs=new Set(base.map(k=>(F.items[k].g||[])[0]||"")),ds=new Set(base.map(k=>String(F.items[k].y).slice(0,3)));
   for(const pass of[2,1,0])for(const[k]of pool){if(out.length>=5)break;if(out.includes(k))continue;const x=F.items[k],g=mood?"":(x.g||[])[0]||"",d=String(x.y).slice(0,3);
     if(pass>=1&&g&&gs.has(g))continue;if(pass>=2&&ds.has(d))continue;out.push(k);gs.add(g);ds.add(d)}
   if(!browse&&!mood&&out.length){TOP.d[day]=out;delete TOP.c;saveTop()}
   if(browse&&!out.length){BROWSE.clear();return pick5(mood,true)}
   out.forEach(k=>BROWSE.add(k));return out}
-function daily(){const day=dayKey();return TOP.d[day]?TOP.d[day].slice(0,5):pick5("",false)}
+function daily(){const day=dayKey();if(TVM&&F&&ls("relax-tv5")!=="1"){ls("relax-tv5","1");delete TOP.d[day]}const t=(TOP.d[day]||[]).slice(0,5);return t.length&&(!TVM||!F||t.filter(k=>F.items[k]).length===t.length)?t:pick5("",false)}
 function topToday(){if(CUR[MOOD])return CUR[MOOD];if(!MOOD)return daily();return CUR[MOOD]=pick5(MOOD,true)}
 function more(){CUR[MOOD]=pick5(MOOD,true)}
 function waiting(){const day=dayKey();return[...new Set(Object.keys(TOP.d).filter(d=>d!==day).sort().reverse().flatMap(d=>TOP.d[d]))].filter(k=>!st(k)&&okX(item(k)))}
@@ -928,7 +934,7 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
     if(wt.length)h+=`<div class="tv-h">⏳ Ще чекають <small>${wt.length}</small><button class="mo" data-go="tonight" aria-label="Усі">›</button></div>`+row(wt.slice(0,12),"sm");
     if(osc.length)h+=`<button class="tv-ban" data-cat="oscar"><div class="bt"><small>КІНОКОЛЕКЦІЯ</small><b>ОСКАР</b><em>${osc.length} фільмів ›</em></div><span class="tr">🏆</span><div class="ps">${osc.slice(0,3).map(k=>`<img src="${esc((item(k)||{}).p)}" alt="">`).join("")}</div></button>`;
     h+=`<div class="tv-aws">${AWD.filter(id=>idsOf(id).length).map(id=>`<button class="tv-aw" data-cat="${id}"><span>${AWT[id][0]}</span><div><b>${AWT[id][1]}</b><small>${AWT[id][2]}</small></div></button>`).join("")}</div>`;
-    h+=`<div class="tv-h">Категорії<button class="mo" data-go="films" aria-label="Усі категорії">›</button></div><div class="tv-grid">${CATS.filter(id=>idsOf(id).length).map(cat).join("")}</div>`;
+    h+=`<div class="tv-h">Категорії<button class="mo" data-go="films" aria-label="Усі категорії">›</button></div><div class="tv-grid">${CATS.filter(id=>idsOf(id).length>(TVM?3:0)).map(cat).join("")}</div>`;
     if(CATI)h+=`<div class="tv-two"><button data-go="lib" style="grid-column:1/3;background:#1d6fe0">📚<b style="background:#0b3d8a">${CATI.total.toLocaleString("uk")}</b></button></div>`;
     if(NEWL&&NEWL.length)h+=`<div class="tv-h">🌱 Нові відкриття<button class="mo" data-go="newl" aria-label="Усі">›</button></div>`+row(NEWL.filter(k=>!st(k)&&okX(item(k))).slice(0,15),"sm");
     const cont=Object.keys(MY.d).reverse();
@@ -978,7 +984,7 @@ function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
     h=backBtn(v==="seen"?"✓ Переглянуте":"▶ Продовжити")+(ks.length?`<div class="tv-list">${ks.map(card).join("")}</div>`:`<p class="tv-note">Поки порожньо</p>`);
   }else if(v==="films"){
     h=backBtn("Усі категорії фільмів");
-    const all=F?[...AWD,...SPEC,...HOME,...F.shelves.map(s=>s.id).filter(id=>![...AWD,...SPEC,...HOME].includes(id)&&id!=="romance")].filter(id=>idsOf(id).length):[];
+    const all=F?[...AWD,...SPEC,...HOME,...F.shelves.map(s=>s.id).filter(id=>![...AWD,...SPEC,...HOME].includes(id)&&id!=="romance")].filter(id=>idsOf(id).length>(TVM?3:0)):[];
     h+=all.length?`<div class="tv-grid">${all.map(cat).join("")}</div>`:`<p class="tv-note">Категорії ще не завантажились.</p>`;
   }else if(v==="cat"){
     const sh=shelfOf(arg),ids=idsOf(arg);
