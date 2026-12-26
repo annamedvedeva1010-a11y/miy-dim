@@ -671,7 +671,7 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 .tv-m{display:flex;align-items:center;background:var(--tp);border-radius:14px;padding:10px 12px}
 .tv-m .w{flex:none;width:58px;text-align:center}.tv-m .w b{display:block;font:900 17px/1.1 Manrope,sans-serif}.tv-m .w small{font:800 11px Manrope,sans-serif;color:var(--tg)}
 .tv-m.on .w b{color:#ff4b5f}
-.tv-m .n{flex:1;min-width:0;margin:0 10px}.tv-m .n b{display:block;font:800 14.5px/1.25 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-m .n small{color:var(--tm);font:700 11.5px Manrope,sans-serif}
+.tv-m .n{flex:1;min-width:0;margin:0 10px}.tv-m .n b{display:block;font:800 14.5px/1.25 Manrope,sans-serif;overflow-wrap:break-word}.tv-m .n small{color:var(--tm);font:700 11.5px Manrope,sans-serif}
 .tv-m .g{flex:none;width:112px}.tv-m .g a+a{margin-top:6px}
 .tv-m .g a,.tv-lk a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#fff;background:#1d6fe0;border-radius:10px;min-height:36px;padding:3px 6px;font:800 12px/1.15 Manrope,sans-serif}
 .tv-m .g a.fr,.tv-lk a.fr{background:#0b7d51}
@@ -681,6 +681,23 @@ fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{UPDATED=j.updat
 #tv.tvm .tv-m .g{width:220px}#tv.tvm .tv-m .g a{min-height:56px;font-size:20px}
 #tv.tvm .tv-lk{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-gap:14px;padding:0 24px}#tv.tvm .tv-lk a{min-height:84px;font-size:21px}
 #tv.tvm .tv-m a:hover,#tv.tvm .tv-m a:focus,#tv.tvm .tv-lk a:hover,#tv.tvm .tv-lk a:focus{outline:5px solid #fff;outline-offset:2px}
+/* ТБ здалеку: 5 великих плиток у ряд, написи від 24px */
+#tv.tvm .tv-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:20px}
+#tv.tvm .tv-cat{border-radius:18px;border-width:3px}#tv.tvm .tv-cat img,#tv.tvm .tv-cat.all b{aspect-ratio:16/10}
+#tv.tvm .tv-cat span{font-size:32px;line-height:1.1;padding:44px 10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92) 55%);text-shadow:0 2px 6px #000}
+#tv.tvm .tv-cat.all{position:relative}#tv.tvm .tv-cat.all b{font-size:60px}#tv.tvm .tv-cat.all span{position:absolute;padding:0 10px 14px;background:none}
+#tv.tvm .tv-h{font-size:38px}#tv.tvm .tv-h small{font-size:26px}
+#tv.tvm .tv-pc,#tv.tvm .tv-pc.sm{width:260px}#tv.tvm .tv-top .tv-pc{width:300px}#tv.tvm .tv-pc b{font-size:26px}#tv.tvm .tv-pc .rt{font-size:22px}
+#tv.tvm .tv-list{grid-template-columns:repeat(5,minmax(0,1fr))}#tv.tvm .tv-fc b{font-size:28px}#tv.tvm .tv-fc small{font-size:24px}
+#tv.tvm .tv-md button{font-size:38px}#tv.tvm .tv-md button i{font-size:24px}
+#tv.tvm .tv-svc{grid-template-columns:repeat(5,1fr)}#tv.tvm .tv-svc button{font-size:26px!important;min-height:96px}
+#tv.tvm .tv-chips button,#tv.tvm .tv-yrs button{font-size:28px!important;min-height:68px;padding:0 26px}
+.tv-dr.tvm{width:480px;padding:16px 16px 20px}.tv-dr.tvm h2{font-size:36px;margin:0 12px 10px}.tv-dr.tvm button{min-height:60px;font-size:30px!important}.tv-dr.tvm button span{width:44px;margin-right:8px;font-size:30px}.tv-dr.tvm button:hover,.tv-dr.tvm button:focus{outline:5px solid #fff;outline-offset:-5px}
+#tv.tvm .tv-gn{font-size:22px;padding:6px 10px}#tv.tvm .tv-h .mo{width:72px;height:60px;font-size:44px!important}
+#tv.tvm .tv-more,#tv.tvm .tv-note{font-size:28px!important}#tv.tvm .tv-more{min-height:72px}
+#tv.tvm .tv-ms{grid-template-columns:repeat(2,minmax(0,1fr))}#tv.tvm .tv-m .w{width:120px}#tv.tvm .tv-m .w b{font-size:36px}#tv.tvm .tv-m .n b{font-size:32px}#tv.tvm .tv-m .w small,#tv.tvm .tv-m .n small{font-size:24px}
+#tv.tvm .tv-m .g{width:260px}#tv.tvm .tv-m .g a{min-height:64px;font-size:26px}
+#tv.tvm .tv-lk{grid-template-columns:repeat(5,minmax(0,1fr))}#tv.tvm .tv-lk a{font-size:28px;min-height:96px}
 @media (max-width:520px){.tv-bar b{white-space:nowrap}}
 @media (max-width:400px){.tv-bar{gap:5px!important}.tv-bar .tv-sq{width:37px}}
 </style>
@@ -857,16 +874,32 @@ function card(k,aw){const x=item(k);const wins=aw&&x?(((x.aw||{})[aw])||[]):[];i
 /* ---- ⚽ Спорт: розклад (відкрите табло ESPN, без ключа) + перехід туди, де показують у Польщі. Лише офіційні сервіси.
    Права на сезон 2026/27 звірено 26.12.2026 — перевірити влітку 2027. ---- */
 const SPS={tvp:["TVP Sport","https://sport.tvp.pl/transmisje",1],cp:["CANAL+","https://www.canalplus.com/pl/"],el:["Eleven Sports","https://www.elevensports.pl/"],pb:["Polsat Box Go","https://polsatboxgo.pl/live"],
-  hbo:["HBO Max","https://www.hbomax.com/pl/pl"],nba:["NBA League Pass","https://www.nba.com/watch/league-pass-stream"],rb:["Red Bull TV","https://www.redbull.tv/",1],dz:["FIFA+ на DAZN","https://www.dazn.com/",1],
+  nh:["НХЛ · DAZN","https://www.dazn.com/"],hbo:["HBO Max","https://www.hbomax.com/pl/pl"],nba:["NBA League Pass","https://www.nba.com/watch/league-pass-stream"],rb:["Red Bull TV","https://www.redbull.tv/",1],dz:["FIFA+ на DAZN","https://www.dazn.com/",1],
   vw:["Волейбол · YouTube","https://www.youtube.com/@volleyballworld/streams",1],wt:["Настільний теніс · YouTube","https://www.youtube.com/@wttglobal/streams",1]};
-const SPL=[["soccer/uefa.champions","⚽","Ліга чемпіонів",["cp","tvp"]],["soccer/uefa.europa","⚽","Ліга Європи",["pb"]],["soccer/uefa.europa.conf","⚽","Ліга конференцій",["pb"]],["soccer/eng.1","⚽","Англія",["cp"]],["soccer/esp.1","⚽","Іспанія",["cp"]],
-  ["soccer/ita.1","⚽","Італія",["el"]],["soccer/ger.1","⚽","Німеччина",["el"]],["soccer/fra.1","⚽","Франція",["el"]],["basketball/nba","🏀","НБА",["hbo","tvp"]],["racing/f1","🏎","Формула-1",["el"],1],["mma/ufc","🥊","UFC",["pb"],1]];
-const SPUA={"Real Madrid":"Реал Мадрид","Barcelona":"Барселона","Atlético Madrid":"Атлетіко","Arsenal":"Арсенал","Chelsea":"Челсі","Liverpool":"Ліверпуль","Manchester City":"Манчестер Сіті","Manchester United":"Манчестер Юнайтед","Tottenham Hotspur":"Тоттенгем","Bayern Munich":"Баварія","Borussia Dortmund":"Боруссія Д","Juventus":"Ювентус","AC Milan":"Мілан","Internazionale":"Інтер","Napoli":"Наполі","AS Roma":"Рома","Paris Saint-Germain":"ПСЖ","Shakhtar Donetsk":"Шахтар","Dynamo Kyiv":"Динамо Київ","Benfica":"Бенфіка","Los Angeles Lakers":"Лейкерс","Golden State Warriors":"Голден Стейт","Boston Celtics":"Бостон","Denver Nuggets":"Денвер","Oklahoma City Thunder":"Оклахома-Сіті","New York Knicks":"Нью-Йорк Нікс","San Antonio Spurs":"Сан-Антоніо"};
+const SPL=[["soccer/uefa.champions","⚽","Ліга чемпіонів",["cp"]],["soccer/uefa.europa","⚽","Ліга Європи",["pb"]],["soccer/uefa.europa.conf","⚽","Ліга конференцій",["pb"]],["soccer/eng.1","⚽","Англія",["cp"]],["soccer/esp.1","⚽","Іспанія",["cp"]],
+  ["soccer/ita.1","⚽","Італія",["el"]],["soccer/ger.1","⚽","Німеччина",["el"]],["soccer/fra.1","⚽","Франція",["el"]],["basketball/nba","🏀","НБА",["hbo"]],["hockey/nhl","🏒","НХЛ",["nh"]],["racing/f1","🏎","Формула-1",["el"],1],["mma/ufc","🥊","UFC",["pb"],1]];
+const SPUA={"Real Madrid":"Реал Мадрид","Barcelona":"Барселона","Atlético Madrid":"Атлетіко","Arsenal":"Арсенал","Chelsea":"Челсі","Liverpool":"Ліверпуль","Manchester City":"Манчестер Сіті","Manchester United":"Манчестер Юнайтед","Tottenham Hotspur":"Тоттенгем","Bayern Munich":"Баварія","Borussia Dortmund":"Боруссія Д","Juventus":"Ювентус","AC Milan":"Мілан","Internazionale":"Інтер","Napoli":"Наполі","AS Roma":"Рома","Paris Saint-Germain":"ПСЖ","Shakhtar Donetsk":"Шахтар","Dynamo Kyiv":"Динамо Київ","Benfica":"Бенфіка","Los Angeles Lakers":"Лейкерс","Golden State Warriors":"Голден Стейт","Boston Celtics":"Бостон","Denver Nuggets":"Денвер","Oklahoma City Thunder":"Оклахома-Сіті","New York Knicks":"Нью-Йорк Нікс","San Antonio Spurs":"Сан-Антоніо",
+  "Atlanta Hawks":"Атланта","Brooklyn Nets":"Бруклін","Charlotte Hornets":"Шарлотт","Chicago Bulls":"Чикаго","Cleveland Cavaliers":"Клівленд","Dallas Mavericks":"Даллас","Detroit Pistons":"Детройт","Houston Rockets":"Х'юстон","Indiana Pacers":"Індіана","LA Clippers":"Кліпперс","Memphis Grizzlies":"Мемфіс","Miami Heat":"Маямі","Milwaukee Bucks":"Мілвокі","Minnesota Timberwolves":"Міннесота","New Orleans Pelicans":"Новий Орлеан","Orlando Magic":"Орландо","Philadelphia 76ers":"Філадельфія","Phoenix Suns":"Фінікс","Portland Trail Blazers":"Портленд","Sacramento Kings":"Сакраменто","Toronto Raptors":"Торонто","Utah Jazz":"Юта","Washington Wizards":"Вашингтон","Anaheim Ducks":"Анагайм","Boston Bruins":"Бостон","Buffalo Sabres":"Баффало","Calgary Flames":"Калгарі","Carolina Hurricanes":"Кароліна","Chicago Blackhawks":"Чикаго","Colorado Avalanche":"Колорадо","Columbus Blue Jackets":"Колумбус","Dallas Stars":"Даллас","Detroit Red Wings":"Детройт","Edmonton Oilers":"Едмонтон","Florida Panthers":"Флорида","Los Angeles Kings":"Лос-Анджелес","Minnesota Wild":"Міннесота","Montreal Canadiens":"Монреаль","Nashville Predators":"Нашвілл","New Jersey Devils":"Нью-Джерсі","New York Islanders":"Нью-Йорк Айлендерс","New York Rangers":"Нью-Йорк Рейнджерс","Ottawa Senators":"Оттава","Philadelphia Flyers":"Філадельфія","Pittsburgh Penguins":"Піттсбург","San Jose Sharks":"Сан-Хосе","Seattle Kraken":"Сіетл","St. Louis Blues":"Сент-Луїс","Tampa Bay Lightning":"Тампа-Бей","Toronto Maple Leafs":"Торонто","Utah Mammoth":"Юта","Vancouver Canucks":"Ванкувер","Vegas Golden Knights":"Вегас","Washington Capitals":"Вашингтон","Winnipeg Jets":"Вінніпег"};
+/* 🆓 TVP Sport: sport.json раз на добу збирає dnipro/sport.py. Матч, що вже є в табло, отримує кнопку 🆓; решта — окремі картки */
+const SPT={"pilka-nozna":["⚽","Футбол","soccer"],koszykowka:["🏀","Баскетбол","basketball"],hokej:["🏒","Хокей","hockey"],mma:["🥊","ММА","mma"],boks:["🥊","Бокс"],siatkowka:["🏐","Волейбол"],"pilka-reczna":["🤾","Гандбол"],tenis:["🎾","Теніс"],lekkoatletyka:["🏃","Легка атлетика"],
+  biathlon:["🎿","Біатлон"],"skoki-narciarskie":["🎿","Стрибки з трампліна"],"biegi-narciarskie":["🎿","Лижні гонки"],"kombinacja-norweska":["🎿","Лижне двоборство"],"narciarstwo-alpejskie":["⛷","Гірські лижі"],"narciarstwo-dowolne":["⛷","Фристайл"],snowboard:["🏂","Сноуборд"],kolarstwo:["🚴","Велоспорт"],motorowe:["🏎","Автоспорт","racing"],
+  curling:["🥌","Керлінг"],bobsleje:["🛷","Бобслей"],saneczkarstwo:["🛷","Санний спорт"],skeleton:["🛷","Скелетон"],"short-track":["⛸","Шорт-трек"],"lyzwiarstwo-szybkie":["⛸","Ковзани"],"lyzwiarstwo-figurowe":["⛸","Фігурне катання"],lyzwiarstwo:["⛸","Ковзани"],niepelnosprawni:["🏅","Параспорт"]};
+let SPV=[],spVT=0;
+async function spTvp(){if(Date.now()-spVT<9e5)return;try{const r=await fetch("sport.json?h="+Math.floor(Date.now()/36e5));if(r.ok){SPV=(await r.json()).ev||[];spVT=Date.now()}}catch(e){}}
+const spW=s=>{const w=s.toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/psg/g,"paris").replace(/donieck/g,"donetsk").replace(/kopenhag/g,"copenhag").replace(/karabach/g,"qarabag").split(/[^a-z0-9]+/).filter(x=>x.length>3),
+  k=w.filter(x=>!/^(city|united|club|town|rovers|real|athletic|sporting|county)$/.test(x));return(k.length?k:w).map(x=>x.slice(0,4))};
+const spSim=(a,b)=>{const y=spW(b);return spW(a).filter(x=>y.includes(x)).length};
+function spJoin(es){const out=es.map(x=>Object.assign({},x,{l:SPL[x.i],tv:""})),now=Date.now();
+  SPV.forEach(v=>{const c=SPT[v.s]||["🏅","Спорт"];let best=null,bs=0;
+    if(v.n.length===2&&c[2])out.forEach(x=>{if(x.i<0||x.r.length!==2||SPL[x.i][0].split("/")[0]!==c[2]||x.t-v.t<-12e5||x.t-v.t>54e5)return;
+      const a=spSim(v.n[0],x.r[0]),b=spSim(v.n[1],x.r[1]);if(a&&b&&a+b>bs){bs=a+b;best=x}});
+    if(best)best.tv=v.u;else out.push({i:-1,t:v.t,st:now>=v.e?"post":now>=v.t?"in":"pre",n:v.n.map(n=>SPUA[n]||n),r:[],sc:"",ck:"",tv:v.u,l:["",c[0],v.l?c[1]+" · "+v.l:c[1],[]]})});
+  return out.sort((a,b)=>a.t-b.t)}
 const SPC={};let SP=null,spBad=0,spT=0,spBusy=false,spF="";
 const spDay=d=>{try{return new Date(d).toLocaleDateString("sv-SE",{timeZone:"Europe/Warsaw"})}catch(e){return new Date(d).toISOString().slice(0,10)}};
 const spHM=d=>{try{return new Date(d).toLocaleTimeString("uk-UA",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"})}catch(e){return new Date(d).toTimeString().slice(0,5)}};
 const spA=(k,t)=>`<a class="${SPS[k][2]?"fr":""}" href="${SPS[k][1]}"${TVM?"":' target="_blank" rel="noopener"'}>${t||""}${esc(SPS[k][0])}</a>`;
-async function spLoad(){if(spBusy||Date.now()-spT<55000)return;spBusy=true;
+async function spLoad(){if(spBusy||Date.now()-spT<55000)return;spBusy=true;const tvp=spTvp();
   const ymd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10).replace(/-/g,"");
   /* джерело віддає лише ОДИН день за запит (діапазон → 400): вчора (нічні матчі США) + сьогодні щохвилини, завтра раз на 15 хв */
   const day=async(u,ttl)=>{const c=SPC[u];if(c&&Date.now()-c.t<ttl)return c.e;const r=await fetch(u);if(!r.ok)throw 0;const e=(await r.json()).events||[];SPC[u]={t:Date.now(),e};return e};
@@ -874,16 +907,16 @@ async function spLoad(){if(spBusy||Date.now()-spT<55000)return;spBusy=true;
     const ev=[].concat(...await Promise.all(l[4]?[day(b,9e5)]:[day(b+"?dates="+ymd(-1),5e4),day(b+"?dates="+ymd(0),5e4),day(b+"?dates="+ymd(1),9e5)])).filter(e=>!seen.has(e.id)&&seen.add(e.id));
     return ev.map(e=>{try{const st=e.status.type,c=(e.competitions[0]||{}).competitors||[],h=c.find(x=>x.homeAway==="home"),a=c.find(x=>x.homeAway==="away");
       const nm=t=>SPUA[t.team.displayName]||t.team.displayName;
-      return{i,t:+new Date(e.date),st:st.state,off:/POSTPONED|CANCELED/.test(st.name||""),n:!l[4]&&h&&a?[nm(h),nm(a)]:[e.name],sc:!l[4]&&h&&a?h.score+":"+a.score:"",ck:/HALF/.test(st.name||"")?"перерва":l[0].startsWith("soccer")?(e.status.displayClock||""):""}}catch(x){return null}}).filter(Boolean)}catch(e){return null}}));
-  spBusy=false;spT=Date.now();spBad=all.filter((x,i)=>!x&&!SPL[i][4]).length;if(all.some(Boolean))SP=[].concat(...all.filter(Boolean)).sort((a,b)=>a.t-b.t);else if(!SP)SP=[];
+      return{i,r:!l[4]&&h&&a?[h.team.displayName,a.team.displayName]:[],t:+new Date(e.date),st:st.state,off:/POSTPONED|CANCELED/.test(st.name||""),n:!l[4]&&h&&a?[nm(h),nm(a)]:[e.name],sc:!l[4]&&h&&a?h.score+":"+a.score:"",ck:/HALF/.test(st.name||"")?"перерва":l[0].startsWith("soccer")?(e.status.displayClock||""):""}}catch(x){return null}}).filter(Boolean)}catch(e){return null}}));
+  await tvp;spBusy=false;spT=Date.now();spBad=all.filter((x,i)=>!x&&!SPL[i][4]).length;if(all.some(Boolean))SP=[].concat(...all.filter(Boolean)).sort((a,b)=>a.t-b.t);else if(!SP)SP=[];
   const b=$("#tv-spb");if(b&&view==="sport")b.innerHTML=spHtml()}
-function spCard(x){const l=SPL[x.i],live=x.st==="in";
-  return`<div class="tv-m${live?" on":""}"><div class="w">${live?`<b>${x.sc||"●"}</b><small>${esc(x.ck||"наживо")}</small>`:`<b>${spHM(x.t)}</b>`}</div><div class="n">${x.n.map(n=>`<b>${esc(n)}</b>`).join("")}<small>${l[1]} ${l[2]}</small></div><div class="g">${l[3].slice(0,2).map(k=>k==="tvp"?`<a class="fr" href="https://sport.tvp.pl/transmisje/${l[1]==="🏀"?"koszykowka":"pilka-nozna"}"${TVM?"":' target="_blank" rel="noopener"'}>TVP · вибрані</a>`:spA(k,"▶ ")).join("")}</div></div>`}
-function spHtml(){const now=Date.now(),d0=spDay(now),d1=spDay(now+864e5),rows=(SP||[]).filter(x=>x.st!=="post"&&!x.off),ls=[...new Set(rows.filter(x=>SPL[x.i][4]||spDay(x.t)<=d1).map(x=>x.i))].sort((a,b)=>a-b);
-  if(spF!==""&&!ls.includes(+spF))spF="";const f=rows.filter(x=>spF===""||x.i===+spF),sec=(t,r)=>r.length?`<div class="tv-h">${t} <small>${r.length}</small></div><div class="tv-ms">${r.map(spCard).join("")}</div>`:"";
+function spCard(x){const l=x.l,live=x.st==="in";
+  return`<div class="tv-m${live?" on":""}"><div class="w">${live?`<b>${x.sc||"●"}</b><small>${esc(x.ck||"наживо")}</small>`:`<b>${spHM(x.t)}</b>`}</div><div class="n">${x.n.map(n=>`<b>${esc(n)}</b>`).join("")}<small>${l[1]} ${l[2]}</small></div><div class="g">${(x.tv?[`<a class="fr" href="${esc(x.tv)}"${TVM?"":' target="_blank" rel="noopener"'}>🆓 TVP Sport</a>`]:[]).concat(l[3].map(k=>spA(k,"▶ "))).slice(0,2).join("")}</div></div>`}
+function spHtml(){const now=Date.now(),d0=spDay(now),d1=spDay(now+864e5),rows=spJoin(SP||[]).filter(x=>x.st!=="post"&&!x.off),ls=[...new Set(rows.filter(x=>x.i>=0&&(x.l[4]||spDay(x.t)<=d1)).map(x=>x.i))].sort((a,b)=>a-b);
+  const fr=rows.some(x=>x.tv&&spDay(x.t)<=d1);if(spF!==""&&(spF==="f"?!fr:!ls.includes(+spF)))spF="";const f=rows.filter(x=>spF===""||(spF==="f"?x.tv:x.i===+spF)),sec=(t,r)=>r.length?`<div class="tv-h">${t} <small>${r.length}</small></div><div class="tv-ms">${r.map(spCard).join("")}</div>`:"";
   const live=f.filter(x=>x.st==="in"),pre=f.filter(x=>x.st==="pre"&&x.t>now-3*36e5);
-  const far=pre.filter(x=>SPL[x.i][4]&&spDay(x.t)>d1);
-  let h=ls.length>1?`<div class="tv-chips"><button data-sp="" aria-pressed="${spF===""}">Усе</button>${ls.map(i=>`<button data-sp="${i}" aria-pressed="${spF===String(i)}">${SPL[i][1]} ${SPL[i][2]}</button>`).join("")}</div>`:"";
+  const far=pre.filter(x=>x.l[4]&&spDay(x.t)>d1);
+  let h=ls.length+(fr?1:0)>1?`<div class="tv-chips"><button data-sp="" aria-pressed="${spF===""}">Усе</button>${fr?`<button data-sp="f" aria-pressed="${spF==="f"}">🆓 TVP</button>`:""}${ls.map(i=>`<button data-sp="${i}" aria-pressed="${spF===String(i)}">${SPL[i][1]} ${SPL[i][2]}</button>`).join("")}</div>`:"";
   h+=SP===null?`<p class="tv-note">Завантажую…</p>`:sec("🔴 Наживо",live)+sec("Сьогодні",pre.filter(x=>spDay(x.t)===d0))+sec("Завтра",pre.filter(x=>spDay(x.t)===d1))||`<p class="tv-note">${spBad?"Розклад завантажився не повністю — спробую ще раз за хвилину":"Сьогодні й завтра матчів немає"}</p>`;
   if(far.length)h+=`<div class="tv-h">Скоро</div><div class="tv-ms">${far.slice(0,4).map(x=>spCard(x).replace(/<div class="w"><b>[^<]*/,`<div class="w"><b>${spDay(x.t).slice(8)}.${spDay(x.t).slice(5,7)}`)).join("")}</div>`;
   const grp=a=>`<div class="tv-lk">${a.map(k=>spA(k)).join("")}</div>`;
@@ -1060,7 +1093,7 @@ if(TVM){const code=tvCode(),base=`${TFB}/fam/${SCRP}${code}/likes/`,q=`?key=${TF
     }).catch(()=>{}).then(()=>setTimeout(poll,PLAY?12000:3000));
   poll()}
 window.relaxShow=show;
-if(TVM){tv.classList.add("tvm");$("#tv-fs").classList.add("tvm")}
+if(TVM){tv.classList.add("tvm");$("#tv-dr").classList.add("tvm");$("#tv-fs").classList.add("tvm")}
 if(location.hash==="#tv"||TVM){document.getElementById("hub").hidden=true;show("tv")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(!b)return;const t=b.dataset.hub,h=document.getElementById("hub");
   if(t==="hub"){drawer(false);tv.hidden=true;h.hidden=false;scrollTo(0,0);if(location.hash)history.replaceState(null,"",location.pathname);return}
