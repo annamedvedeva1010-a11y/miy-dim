@@ -897,8 +897,8 @@ const SPUA={"Real Madrid":"Реал Мадрид","Barcelona":"Барселон�
 const SPT={"pilka-nozna":["⚽","Футбол","soccer"],koszykowka:["🏀","Баскетбол","basketball"],hokej:["🏒","Хокей","hockey"],mma:["🥊","ММА","mma"],boks:["🥊","Бокс"],siatkowka:["🏐","Волейбол"],"pilka-reczna":["🤾","Гандбол"],tenis:["🎾","Теніс"],lekkoatletyka:["🏃","Легка атлетика"],
   biathlon:["🎿","Біатлон"],"skoki-narciarskie":["🎿","Стрибки з трампліна"],"biegi-narciarskie":["🎿","Лижні гонки"],"kombinacja-norweska":["🎿","Лижне двоборство"],"narciarstwo-alpejskie":["⛷","Гірські лижі"],"narciarstwo-dowolne":["⛷","Фристайл"],snowboard:["🏂","Сноуборд"],kolarstwo:["🚴","Велоспорт"],motorowe:["🏎","Автоспорт","racing"],
   "tenis-stolowy":["🏓","Настільний теніс"],curling:["🥌","Керлінг"],bobsleje:["🛷","Бобслей"],saneczkarstwo:["🛷","Санний спорт"],skeleton:["🛷","Скелетон"],"short-track":["⛸","Шорт-трек"],"lyzwiarstwo-szybkie":["⛸","Ковзани"],"lyzwiarstwo-figurowe":["⛸","Фігурне катання"],lyzwiarstwo:["⛸","Ковзани"],niepelnosprawni:["🏅","Параспорт"]};
-let SPV=[],SPR=[],spVT=0;
-async function spTvp(){if(Date.now()-spVT<9e5)return;try{const r=await fetch("sport.json?h="+Math.floor(Date.now()/36e5));if(r.ok){const j=await r.json();SPV=j.ev||[];SPR=j.rec||[];spVT=Date.now()}}catch(e){}}
+let SPV=[],spVT=0;
+async function spTvp(){if(Date.now()-spVT<9e5)return;try{const r=await fetch("sport.json?h="+Math.floor(Date.now()/36e5));if(r.ok){const j=await r.json();SPV=j.ev||[];spVT=Date.now()}}catch(e){}}
 const spW=s=>{const w=s.toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/psg/g,"paris").replace(/donieck/g,"donetsk").replace(/kopenhag/g,"copenhag").replace(/karabach/g,"qarabag").split(/[^a-z0-9]+/).filter(x=>x.length>3),
   k=w.filter(x=>!/^(city|united|club|town|rovers|real|athletic|sporting|county)$/.test(x));return(k.length?k:w).map(x=>x.slice(0,4))};
 const spSim=(a,b)=>{const y=spW(b);return spW(a).filter(x=>y.includes(x)).length};
@@ -927,19 +927,17 @@ function spNm(n,sp){if(SPUA[n])return SPUA[n];const q=" "+n.toLowerCase(),m=Obje
 const spGo=u=>{const y=u.startsWith("y:")?u.slice(2):"";return y&&TVM?`<button class="fr" data-ytv="${esc(y)}">▶ Дивитися</button>`:`<a class="fr" href="${esc(y?"https://www.youtube.com/watch?v="+y:u)}"${TVM?"":' target="_blank" rel="noopener"'}>▶ Дивитися</a>`};
 function spCard(x){const l=x.l,live=x.st==="in",nt=!live&&+spHM(x.t).slice(0,2)<5;
   return`<div class="tv-m${live?" on":""}"><div class="w">${live?`<b>${x.sc||"●"}</b><small>${esc(x.ck||"наживо")}</small>`:`<b>${spHM(x.t)}</b>${nt?"<small>вночі</small>":""}`}</div><div class="n">${x.n.map(n=>`<b>${esc(n)}</b>`).join("")}<small>${l[1]} ${esc(l[2])}</small></div><div class="g">${spGo(x.tv)}</div></div>`}
-function spRec(x){const c=SPT[x.s]||["🏅",""];
-  return`<div class="tv-m"><div class="w"><b>${x.m>=60?Math.floor(x.m/60)+":"+String(x.m%60).padStart(2,"0"):x.m}</b><small>${x.m>=60?"год":"хв"}</small></div><div class="n">${x.n.map(n=>`<b>${esc(spNm(n,c[2]))}</b>`).join("")}<small>${c[0]} ${esc([x.l||c[1],x.f?"повністю":"огляд"].filter(Boolean).join(" · "))}</small></div><div class="g">${spGo("y:"+x.i)}</div></div>`}
 /* Спортивний день — з 5:00 до 5:00: нічний матч належить до вечора, а не до «завтра» */
 const spPD=t=>spDay(t-5*36e5);let spD=0;
 function spHtml(){const now=Date.now(),all=spJoin(SP||[]).filter(x=>x.tv&&x.st!=="post"&&!x.off),dk=n=>spPD(now+n*864e5),d=dk(spD),wd=n=>["нд","пн","вт","ср","чт","пт","сб"][new Date(dk(n)+"T12:00:00Z").getUTCDay()]+" "+dk(n).slice(8)+"."+dk(n).slice(5,7);
-  const cnt=n=>all.filter(x=>(x.st==="in"?dk(0):spPD(x.t))===dk(n)).length,sec=(t,r,f)=>r.length?`<div class="tv-h">${t} <small>${r.length}</small></div><div class="tv-ms">${r.map(f||spCard).join("")}</div>`:"";
+  const cnt=n=>all.filter(x=>(x.st==="in"?dk(0):spPD(x.t))===dk(n)).length,sec=(t,r)=>r.length?`<div class="tv-h">${t} <small>${r.length}</small></div><div class="tv-ms">${r.map(spCard).join("")}</div>`:"";
   const tabs=[0,1,2,3,4,5,6,7].filter(n=>n<3||cnt(n));if(!tabs.includes(spD))spD=0;
   let h=`<div class="tv-dn">${tabs.map(n=>`<button data-spd="${n}" aria-pressed="${n===spD}">${["Сьогодні","Завтра","Післязавтра"][n]||wd(n)}<small>${n<3?wd(n):""}</small></button>`).join("")}</div>`;
   if(SP===null)return h+`<p class="tv-note">Завантажую…</p>`;
-  const live=spD?[]:all.filter(x=>x.st==="in"),pre=all.filter(x=>x.st==="pre"&&x.t>now-3*36e5&&spPD(x.t)===d),rec=spD?[]:SPR.filter(x=>now-x.p<72*36e5);
+  const live=spD?[]:all.filter(x=>x.st==="in"),pre=all.filter(x=>x.st==="pre"&&x.t>now-3*36e5&&spPD(x.t)===d);
   h+=sec("🔴 Наживо",live)+sec(spD?"📅 Програма":"⏰ Далі сьогодні",pre);
   if(!live.length&&!pre.length)h+=`<p class="tv-note">${spD?"Безкоштовних трансляцій на цей день поки немає":"Прямих трансляцій сьогодні більше немає"}</p>`;
-  return h+sec("▶ Можна передивитися",rec,spRec)}
+  return h}
 setInterval(()=>{if(!tv.hidden&&!document.hidden&&view==="sport")spLoad()},60000);
 function render(){PICU.clear();let h="";const[v,arg]=view.split(":");
   if(v==="home"){
