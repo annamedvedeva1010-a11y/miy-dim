@@ -180,13 +180,22 @@ def candidates(sh):
 
 
 # ---------- картки ----------
+ABROAD = ('UA', 'DE', 'GB', 'US', 'CZ', 'LT')   # де шукати, коли в Польщі фільму немає
+
+
 def providers(wp):
-    pl = ((wp or {}).get('results') or {}).get('PL') or {}
-    names = lambda *ks: list(dict.fromkeys(x['provider_name'] for k in ks for x in pl.get(k, [])))[:6]
-    w = {'s': names('flatrate'), 'f': names('free', 'ads'), 'r': names('rent'), 'b': names('buy')}
+    res = ((wp or {}).get('results') or {})
+    pl = res.get('PL') or {}
+    names = lambda d, *ks: list(dict.fromkeys(x['provider_name'] for k in ks for x in d.get(k, [])))
+    w = {'s': names(pl, 'flatrate')[:6], 'f': names(pl, 'free', 'ads')[:6], 'r': names(pl, 'rent')[:6], 'b': names(pl, 'buy')[:6]}
     w = {k: v for k, v in w.items() if v}
     if w and pl.get('link'):
         w['l'] = pl['link']
+    if not w:   # у Польщі немає — де законно є в інших країнах (підписка/безкоштовно)
+        x = [[cc, names(res[cc], 'flatrate', 'free', 'ads')[:2]] for cc in ABROAD if res.get(cc)]
+        x = [e for e in x if e[1]][:2]
+        if x:
+            w['x'] = x
     return w
 
 

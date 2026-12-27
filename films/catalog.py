@@ -124,11 +124,23 @@ def all_ids():
     return []
 
 
+ABROAD = ('UA', 'DE', 'GB', 'US', 'CZ', 'LT')   # де шукати, коли в Польщі фільму немає
+
+
 def providers(wp):
-    pl = ((wp or {}).get('results') or {}).get('PL') or {}
-    names = lambda *ks: list(dict.fromkeys(x['provider_name'] for k in ks for x in pl.get(k, [])))[:5]
-    w = {'s': names('flatrate'), 'f': names('free', 'ads'), 'r': names('rent'), 'b': names('buy')}
-    return {k: v for k, v in w.items() if v}
+    res = ((wp or {}).get('results') or {})
+    pl = res.get('PL') or {}
+    names = lambda d, *ks: list(dict.fromkeys(x['provider_name'] for k in ks for x in d.get(k, [])))
+    w = {'s': names(pl, 'flatrate')[:5], 'f': names(pl, 'free', 'ads')[:5], 'r': names(pl, 'rent')[:5], 'b': names(pl, 'buy')[:5]}
+    w = {k: v for k, v in w.items() if v}
+    if False:
+        w['l'] = pl['link']
+    if not w:   # у Польщі немає — де законно є в інших країнах (підписка/безкоштовно)
+        x = [[cc, names(res[cc], 'flatrate', 'free', 'ads')[:2]] for cc in ABROAD if res.get(cc)]
+        x = [e for e in x if e[1]][:2]
+        if x:
+            w['x'] = x
+    return w
 
 
 def card(tid):
