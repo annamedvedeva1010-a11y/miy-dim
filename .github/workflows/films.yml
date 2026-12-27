@@ -35,6 +35,12 @@ jobs:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
           OMDB_KEY: ${{ secrets.OMDB_KEY }}
         run: python3 films/films.py || true
+      - name: Найкраще за роками (cat/best.json)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: python3 films/best.py || true
       - name: Весь каталог (cat/)
         continue-on-error: true
         timeout-minutes: 70
