@@ -1042,12 +1042,23 @@ function open(k){const x=item(k);if(!x)return;if(x.m&&!x.ov&&x._f&&!x._ovt){x._o
   ${x.ov?`<p class="tv-fov">${esc(x.ov)}${x.ol==="en"?"<small>англійською</small>":""}</p>`:""}
   ${fam(k).length?`<div class="tv-fam">${fam(k).map(([p,m])=>`<span style="background:${p[3]}">${p[2]} ${m}</span>`).join("")}</div>`:""}${x.yt?`<div class="tv-play"><button id="b-tv">${TVM?"▶ Дивитися":"📺 На телевізор"}</button><a href="https://www.youtube.com/watch?v=${esc(x.yt[0])}" target="_blank" rel="noopener">▶ YouTube</a><small>${x.hd===1?"HD · ":""}Безкоштовно · офіційний канал YouTube · ${esc((LNS.find(l=>l[0]===x.yl)||["",""])[1])}${x.yt.length>1?" · "+x.yt.length+(x.k==="t"?" серій":" частини"):""}</small></div>`
    :isFree(x)&&watchUrl(x)?`<div class="tv-play" style="grid-template-columns:1fr"><button id="b-tv">${TVM?"▶ Дивитися · ":"📺 На телевізор · "}${esc(provOf(x))}</button><small>Безкоштовно · відкриється пошук фільму на ${esc(provOf(x))}</small></div>`:""}
-  ${isFree(x)?"":`<p class="tv-fov">${hasF(x)?"Цей фільм відкривається лише з телефона":"Безкоштовно поки ніде немає"}</p>`}
+  ${isFree(x)?"":hasF(x)?`<p class="tv-fov">Цей фільм відкривається лише з телефона</p>`:""}
+  ${legal(x)}
   <div class="tv-fbt"><button id="bw" aria-label="Хочу подивитися" aria-pressed="${!!MY.w[k]}">♥</button><button id="bd" aria-label="Дивлюся" aria-pressed="${!!MY.d[k]}">▶</button><button id="bs" aria-label="Переглянуто" aria-pressed="${!!MY.s[k]}">✓</button><button id="bx" aria-label="Не пропонувати" aria-pressed="${!!MY.x[k]}">✕</button></div>
   <p class="tv-fsrc">Дані: TMDB · JustWatch · OMDb</p>`;
   $("#tv-fs").classList.add("on");$("#tv-fbox").scrollTop=0;
 }
 function close(){$("#tv-fs").classList.remove("on");cur=""}
+const FLAG={UA:"🇺🇦 Україна",DE:"🇩🇪 Німеччина",GB:"🇬🇧 Британія",US:"🇺🇸 США",CZ:"🇨🇿 Чехія",LT:"🇱🇹 Литва"};
+function legal(x){const w=x.w||{},g=(t,a)=>a&&a.length?`<div class="tv-grp"><i>${t}</i>${a.map(n=>`<b>${esc(n)}</b>`).join("")}</div>`:"";
+  let h=g("🆓 Безкоштовно",w.f)+g("✅ Підписка",w.s)+g("💳 Оренда",w.r)+g("💳 Купити",w.b);
+  if(h)return`<div class="tv-fw"><h4>🇵🇱 Де дивитися в Польщі</h4>${h}${w.l?`<a href="${esc(w.l)}" target="_blank" rel="noopener">Усі варіанти →</a>`:""}</div>`;
+  if(x.yt)return"";
+  const ru=lgOf(x)==="ru"||(x.c||[]).includes("RU");
+  h=(w.x||[]).map(([c,n])=>g(FLAG[c]||c,n)).join("");
+  if(h)return`<div class="tv-fw"><h4>🚫 У Польщі немає</h4><p style="margin-bottom:8px">Законно є в інших країнах — з Польщі може не відкритися:</p>${h}</div>`;
+  if(ru)return`<div class="tv-fw"><h4>🚫 У Польщі немає</h4><div class="tv-grp"><i>🇷🇺 Ймовірно</i><b>Okko</b><b>START</b><b>Кинопоиск</b></div><p>Російські сервіси — з Польщі зазвичай не працюють.</p></div>`;
+  return`<div class="tv-fw"><h4>🚫 Легального перегляду не знайдено</h4><p>Ні в Польщі, ні в сусідніх країнах. Перевіримо знову завтра.</p></div>`}
 function toggle(list){const x=item(cur);if(!x)return;const on=!MY[list][cur];["w","d","s","x"].forEach(l=>delete MY[l][cur]);if(on)MY[list][cur]=snap(x);saveMy();
   const y=tv.scrollTop;render();tv.scrollTop=y;["w","d","s","x"].forEach(l=>$("#b"+l).setAttribute("aria-pressed",String(!!MY[l][cur])))}
 $("#tvbody").addEventListener("click",e=>{const sd=e.target.closest("[data-spd]");if(sd){spD=+sd.dataset.spd;$("#tv-spb").innerHTML=spHtml();const nb=$(`#tv-spb [data-spd="${spD}"]`);nb&&nb.focus();return}
